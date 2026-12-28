@@ -122,7 +122,7 @@ fun EcranNavigateur(aller: (Ecran) -> Unit) {
             Navigateur.recherchePage -> { o.session.finder.clear(); Navigateur.recherchePage = false }
             Navigateur.pleinEcran -> o.session.exitFullScreen()
             o.peutRetour -> o.session.goBack()
-            !o.accueil -> { o.url = ""; o.titre = "" ; o.session.loadUri("about:blank") }
+            !o.accueil -> Navigateur.accueil(o)
             else -> aller(Ecran.QUITTER)
         }
     }
@@ -470,7 +470,7 @@ fun RangeeNavigation(o: Onglet, onFait: () -> Unit) {
     Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         IconButton(enabled = o.peutRetour, onClick = { o.session.goBack(); onFait() }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Retour") }
         IconButton(enabled = o.peutAvancer, onClick = { o.session.goForward(); onFait() }) { Icon(Icons.AutoMirrored.Outlined.ArrowForward, "Avancer") }
-        IconButton(onClick = { o.url = ""; o.titre = ""; o.session.loadUri("about:blank"); onFait() }) { Icon(Icons.Outlined.Home, "Accueil") }
+        IconButton(onClick = { Navigateur.accueil(o); onFait() }) { Icon(Icons.Outlined.Home, "Accueil") }
         IconButton(enabled = !o.accueil, onClick = { o.session.reload(); onFait() }) { Icon(Icons.Outlined.Refresh, "Recharger") }
     }
 }

@@ -94,7 +94,10 @@ object Moteur {
     private fun appliquerDns(r: GeckoRuntime, reglages: Reglages) {
         val s = r.settings
         val dns = reglages.dns
-        if (dns == ResolveurDns.SYSTEME || dns.uri == null) {
+        if (reglages.modeTor) {
+            // En mode Tor, les noms de domaine sont résolus par le réseau Tor lui-même.
+            s.setTrustedRecursiveResolverMode(GeckoRuntimeSettings.TRR_MODE_DISABLED)
+        } else if (dns == ResolveurDns.SYSTEME || dns.uri == null) {
             s.setTrustedRecursiveResolverMode(GeckoRuntimeSettings.TRR_MODE_OFF)
         } else {
             s.setTrustedRecursiveResolverUri(dns.uri)
@@ -194,6 +197,19 @@ object Moteur {
             "general.smoothScroll" to true,
             "ui.prefersReducedMotion" to 0
         )
+        if (reglages.modeTor) {
+            // Mode Tor : tout passe par le proxy local de Tor, sans aucune connexion directe de secours.
+            prefs["network.proxy.type"] = 1
+            prefs["network.proxy.socks"] = "127.0.0.1"
+            prefs["network.proxy.socks_port"] = Tor.PORT
+            prefs["network.proxy.socks_version"] = 5
+            prefs["network.proxy.socks_remote_dns"] = true
+            prefs["network.proxy.failover_direct"] = false
+            prefs["network.proxy.allow_bypass"] = false
+            prefs["network.trr.mode"] = 5
+            prefs["media.peerconnection.enabled"] = false
+            prefs["network.dns.disabled"] = true
+        }
         val texte = buildString {
             append("prefs:\n")
             for ((cle, valeur) in prefs) {

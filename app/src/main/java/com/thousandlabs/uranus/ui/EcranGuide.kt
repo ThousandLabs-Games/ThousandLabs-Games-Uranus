@@ -15,6 +15,7 @@ import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Extension
+import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Search
@@ -57,6 +58,8 @@ private val rubriques = listOf(
         "Les fichiers sont enregistrés dans Téléchargements/Uranus. Menu, Enregistrer en PDF : la page entière devient un PDF dans le même dossier."),
     Rubrique(Icons.Outlined.Bookmarks, "Favoris venus de Brave",
         "Dans Brave : Favoris, menu, Exporter les favoris. Dans Uranus : Favoris, menu en haut à droite, Importer, puis choisissez le fichier exporté. Les dossiers sont conservés."),
+    Rubrique(Icons.Outlined.Hub, "Mode Tor",
+        "Réglages, Protection, Mode Tor : après redémarrage, tous les onglets passent par le réseau Tor. Les sites ne voient plus votre adresse IP ni votre pays, et votre opérateur ne voit plus quels sites vous visitez. La navigation est plus lente et certains sites demandent des vérifications. Pour un anonymat maximal face à des adversaires puissants, le Tor Browser officiel reste la référence."),
     Rubrique(Icons.Outlined.Dns, "DNS chiffré",
         "Par défaut, Mullvad avec blocage des pubs : sans compte et sans journal. Vous pouvez choisir Quad9, AdGuard, Cloudflare, ou le DNS privé de votre téléphone (Réglages, Protection, DNS chiffré)."),
     Rubrique(Icons.Outlined.TouchApp, "Gestes utiles",
@@ -89,6 +92,7 @@ private val nouveautes = listOf(
         "Moteur Gecko de Firefox, mis à jour avec les correctifs de sécurité de Firefox.",
         "uBlock Origin installé d'office, protection stricte contre le pistage, résistance à l'empreinte numérique, Global Privacy Control.",
         "DNS chiffré intégré (Mullvad avec blocage des pubs par défaut) et mode HTTPS uniquement.",
+        "Mode Tor intégré : toute la navigation passe par le réseau Tor, adresse IP masquée.",
         "Extensions Firefox depuis le catalogue officiel, avec confirmation des autorisations.",
         "Onglets privés violets, verrouillables par code ou empreinte, sans captures d'écran.",
         "Traduction des pages sur le téléphone, lecture en arrière-plan, enregistrement en PDF, version ordinateur, recherche dans la page.",

@@ -11,6 +11,10 @@ permissions:
 
 jobs:
   essai:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [normal, tor]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -32,7 +36,7 @@ jobs:
           gradle-version: '9.9.1'
 
       - name: Compilation (x86_64, signature de débogage)
-        run: gradle :app:assembleRelease -Pabi=x86_64 -Pessai --no-daemon
+        run: gradle :app:assembleRelease -Pabi=x86_64 -Pessai ${{ matrix.mode == 'tor' && '-PessaiTor' || '' }} --no-daemon
 
       - name: Essai
         uses: reactivecircus/android-emulator-runner@v2
@@ -49,5 +53,5 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: essai
+          name: essai-${{ matrix.mode }}
           path: essai/

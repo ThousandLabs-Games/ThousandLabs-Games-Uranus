@@ -193,7 +193,11 @@ fun Accueil(aller: (Ecran) -> Unit, onRecherche: () -> Unit) {
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            "Protection stricte, uBlock Origin et DNS chiffré actifs",
+                            if (Navigateur.reglages.modeTor) "Mode Tor : " + when (com.thousandlabs.uranus.moteur.Tor.etat.value) {
+                                com.thousandlabs.uranus.moteur.Tor.Etat.CONNECTE -> "connecté, adresse IP masquée"
+                                com.thousandlabs.uranus.moteur.Tor.Etat.CONNEXION -> "connexion au réseau Tor…"
+                                else -> "arrêté"
+                            } else "Protection stricte, uBlock Origin et DNS chiffré actifs",
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -351,7 +355,15 @@ fun PanneauBouclier(o: Onglet, onFermer: () -> Unit) {
             Etat(Icons.Outlined.Extension, if (Extensions.liste.any { it.id == Extensions.ID_UBLOCK && it.metaData.enabled }) "uBlock Origin actif" else "uBlock Origin inactif",
                 "Publicités et scripts indésirables bloqués avant leur chargement.",
                 Extensions.liste.any { it.id == Extensions.ID_UBLOCK && it.metaData.enabled })
-            Etat(Icons.Outlined.Lock, "DNS chiffré : ${r.dns.nom}", "Votre opérateur ne voit plus les sites que vous visitez.", true)
+            if (r.modeTor) {
+                val t = com.thousandlabs.uranus.moteur.Tor.etat.value
+                Etat(Icons.Outlined.Lock,
+                    when (t) { com.thousandlabs.uranus.moteur.Tor.Etat.CONNECTE -> "Réseau Tor : connecté"; com.thousandlabs.uranus.moteur.Tor.Etat.CONNEXION -> "Réseau Tor : connexion en cours…"; else -> "Réseau Tor : arrêté" },
+                    "Votre adresse IP et votre position sont masquées aux sites et à votre opérateur.",
+                    t == com.thousandlabs.uranus.moteur.Tor.Etat.CONNECTE)
+            } else {
+                Etat(Icons.Outlined.Lock, "DNS chiffré : ${r.dns.nom}", "Votre opérateur ne voit plus les sites que vous visitez.", true)
+            }
             Spacer(Modifier.height(8.dp))
             Extensions.liste.firstOrNull { it.id == Extensions.ID_UBLOCK && it.metaData.enabled }?.let { e ->
                 LigneAction(Icons.Outlined.Settings, "Ouvrir uBlock Origin pour ce site", "Désactiver le blocage ici, filtres, éléments à masquer") {

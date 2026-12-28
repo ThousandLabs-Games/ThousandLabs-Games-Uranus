@@ -49,6 +49,8 @@ class Onglet(val id: Long, val prive: Boolean, val session: GeckoSession, val po
     var titreMedia by mutableStateOf<String?>(null)
     var etat: String? = null
     var dernierDefilement = 0
+    /** Adresse demandée dont le chargement n'a pas encore commencé (évite l'accueil fantôme). */
+    var urlDemandee: String? = null
     val accueil: Boolean get() = url.isEmpty() || url == "about:blank"
 }
 
@@ -80,6 +82,7 @@ object Navigateur {
         app = context.applicationContext
         reglages = Reglages(app)
         base = Base(app)
+        if (reglages.modeTor) Tor.demarrer(app)
         runtime = Moteur.runtime(app, reglages)
         Extensions.initialiser(runtime, reglages, Navigateur::ouvrirPopup)
         pret = true
@@ -167,7 +170,16 @@ object Navigateur {
 
     fun charger(o: Onglet, url: String) {
         o.url = url
+        o.urlDemandee = url
         o.session.loadUri(url)
+    }
+
+    /** Revient à la page d'accueil d'Uranus dans cet onglet. */
+    fun accueil(o: Onglet) {
+        o.urlDemandee = null
+        o.url = ""
+        o.titre = ""
+        o.session.loadUri("about:blank")
     }
 
     fun basculerBureau(o: Onglet) {
@@ -206,7 +218,11 @@ object Navigateur {
                 session: GeckoSession, url: String?,
                 perms: List<GeckoSession.PermissionDelegate.ContentPermission>, hasUserGesture: Boolean
             ) {
-                o.url = url ?: ""
+                val adresse = url ?: ""
+                // La page vierge interne qui précède un chargement ne doit pas afficher l'accueil.
+                if (adresse == "about:blank" && o.urlDemandee != null) return
+                if (adresse != "about:blank") o.urlDemandee = null
+                o.url = adresse
                 o.traduit = false
                 o.bloques = 0
             }
@@ -222,7 +238,9 @@ object Navigateur {
                 }
                 val schema = uri.substringBefore(':').lowercase()
                 if (schema !in setOf("http", "https", "about", "data", "blob", "moz-extension", "resource", "javascript", "file", "view-source")) {
-                    ouvrirAppExterne(uri)
+                    // Une application externe ne s'ouvre que si vous avez touché le lien,
+                    // jamais à l'initiative de la page (YouTube, réseaux sociaux…).
+                    if (request.hasUserGesture) ouvrirAppExterne(uri)
                     return GeckoResult.fromValue(AllowOrDeny.DENY)
                 }
                 return GeckoResult.fromValue(AllowOrDeny.ALLOW)
@@ -232,6 +250,7 @@ object Navigateur {
                 val nouveau = Onglet(compteur++, o.prive, creerSession(o.prive))
                 brancher(nouveau)
                 nouveau.url = uri
+                nouveau.urlDemandee = uri
                 val i = onglets.indexOf(o)
                 onglets.add(if (i >= 0) i + 1 else onglets.size, nouveau)
                 selectionner(nouveau)
@@ -522,10 +541,21 @@ a{display:inline-block;margin-top:24px;padding:12px 22px;border-radius:10px;back
             val restaure = etat.isNotEmpty() && runCatching {
                 o.session.restoreState(GeckoSession.SessionState.fromString(etat)!!)
             }.isSuccess
-            if (!restaure && o.url.isNotEmpty() && !o.accueil) o.session.loadUri(o.url)
+            if (!restaure && o.url.isNotEmpty() && !o.accueil) charger(o, o.url)
             if (j.optBoolean("actif")) actif = o
         }
         (actif ?: onglets.lastOrNull())?.let { selectionner(it) }
+    }
+
+    /** Relance complète d'Uranus (nécessaire pour activer ou couper le mode Tor). */
+    fun redemarrer(context: Context) {
+        sauvegarder()
+        val i = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        val attente = android.app.PendingIntent.getActivity(context, 42, i, android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_CANCEL_CURRENT)
+        val alarmes = context.getSystemService(android.app.AlarmManager::class.java)
+        alarmes?.set(android.app.AlarmManager.RTC, System.currentTimeMillis() + 600, attente)
+        android.os.Process.killProcess(android.os.Process.myPid())
     }
 
     /** Effacement des données de navigation. */

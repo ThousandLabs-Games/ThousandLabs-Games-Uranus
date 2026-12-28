@@ -79,6 +79,10 @@ class Reglages(context: Context) {
         get() = runCatching { ResolveurDns.valueOf(_dns.value) }.getOrDefault(ResolveurDns.MULLVAD_BLOCAGE)
         set(v) { _dns.value = v.name; put("dns", v.name) }
 
+    private val _tor = b("mode_tor", com.thousandlabs.uranus.BuildConfig.ESSAI_TOR)
+    /** Tout le trafic passe par le réseau Tor (pris en compte au redémarrage). */
+    var modeTor: Boolean get() = _tor.value; set(v) { _tor.value = v; put("mode_tor", v) }
+
     private val _navSure = b("navigation_sure", true)
     var navigationSure: Boolean get() = _navSure.value; set(v) { _navSure.value = v; put("navigation_sure", v) }
 

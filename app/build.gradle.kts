@@ -25,6 +25,7 @@ android {
         versionName = versionNom
         // Journal de diagnostic : actif uniquement dans les versions d'essai automatique, jamais publiées.
         buildConfigField("boolean", "ESSAI", if (project.hasProperty("essai")) "true" else "false")
+        buildConfigField("boolean", "ESSAI_TOR", if (project.hasProperty("essaiTor")) "true" else "false")
         // Téléphones actuels (64 bits) : APK deux fois plus léger.
         // L'essai automatique sur émulateur compile une variante x86_64 (-Pabi=x86_64).
         ndk { abiFilters += listOf((project.findProperty("abi") as String?) ?: "arm64-v8a") }
@@ -87,6 +88,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.0")
     implementation("androidx.biometric:biometric:1.1.0")
     implementation("androidx.media:media:1.7.0")
+    // Réseau Tor intégré (Guardian Project, mêmes binaires qu'Orbot)
+    implementation("info.guardianproject:tor-android:0.4.9.18.2")
 
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")

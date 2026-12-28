@@ -23,6 +23,7 @@ import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.FormatSize
 import androidx.compose.material.icons.outlined.GppGood
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Https
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
@@ -209,6 +210,8 @@ private fun Case(texte: String, valeur: Boolean, onChange: (Boolean) -> Unit) {
 fun EcranProtection(onRetour: () -> Unit, onUblock: () -> Unit) {
     val r = Navigateur.reglages
     var choixDns by remember { mutableStateOf(false) }
+    var confirmerTor by remember { mutableStateOf<Boolean?>(null) }
+    val context = LocalContext.current
     fun appliquer() = Moteur.appliquer(r)
     EcranSecondaire("Protection", onRetour) { marges ->
         Column(Modifier.padding(marges).fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -231,11 +234,32 @@ fun EcranProtection(onRetour: () -> Unit, onUblock: () -> Unit) {
             LigneInterrupteur(Icons.Outlined.PrivacyTip, "Global Privacy Control", "Signale aux sites que vous refusez la vente de vos données", r.gpc) { r.gpc = it; appliquer() }
 
             TitreSection("Connexion")
-            LigneAction(Icons.Outlined.Dns, "DNS chiffré", r.dns.nom) { choixDns = true }
+            LigneInterrupteur(
+                Icons.Outlined.Hub, "Mode Tor",
+                "Tous les onglets passent par le réseau Tor : adresse IP et position masquées, sites bloqués accessibles. Navigation plus lente. Uranus redémarre.",
+                r.modeTor
+            ) { confirmerTor = it }
+            if (!r.modeTor) LigneAction(Icons.Outlined.Dns, "DNS chiffré", r.dns.nom) { choixDns = true }
             LigneInterrupteur(Icons.Outlined.Https, "HTTPS uniquement", "Toujours une connexion chiffrée ; avertit si le site n'en a pas", r.httpsSeulement) { r.httpsSeulement = it; appliquer() }
             LigneInterrupteur(Icons.Outlined.GppGood, "Navigation sûre", "Bloque les sites d'hameçonnage et les logiciels malveillants connus", r.navigationSure) { r.navigationSure = it; appliquer() }
             Spacer(Modifier.padding(12.dp))
         }
+    }
+    confirmerTor?.let { activer ->
+        AlertDialog(
+            onDismissRequest = { confirmerTor = null },
+            title = { Text(if (activer) "Activer le mode Tor ?" else "Couper le mode Tor ?") },
+            text = {
+                Text(
+                    if (activer) "Uranus va redémarrer et faire passer toute la navigation par le réseau Tor. Les sites verront une adresse IP d'un autre pays et certains (banques, Google) peuvent demander des vérifications supplémentaires. Vos onglets sont conservés."
+                    else "Uranus va redémarrer et reprendre une connexion directe, avec le DNS chiffré."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { r.modeTor = activer; confirmerTor = null; Navigateur.redemarrer(context) }) { Text("Redémarrer") }
+            },
+            dismissButton = { TextButton(onClick = { confirmerTor = null }) { Text("Annuler") } }
+        )
     }
     if (choixDns) {
         AlertDialog(

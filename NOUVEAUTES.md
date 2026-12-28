@@ -7,6 +7,7 @@ Première version d'Uranus, le navigateur principal de Thousand Labs Games, sur 
 - Protection stricte contre le pistage du moteur Gecko : pisteurs, réseaux sociaux, mineurs de cryptomonnaie, cookies isolés par site.
 - Résistance à l'empreinte numérique, Global Privacy Control, nettoyage des paramètres de pistage dans les liens.
 - DNS chiffré intégré (Mullvad avec blocage des pubs par défaut) et mode HTTPS uniquement.
+- Mode Tor intégré : toute la navigation passe par le réseau Tor, adresse IP et position masquées.
 - Refus automatique des bannières de cookies. Aucune télémétrie, aucune donnée envoyée à Thousand Labs.
 
 **Navigation**
