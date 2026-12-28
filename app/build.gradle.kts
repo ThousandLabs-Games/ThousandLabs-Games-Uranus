@@ -24,7 +24,8 @@ android {
         versionCode = versionCodeCalcule
         versionName = versionNom
         // Téléphones actuels (64 bits) : APK deux fois plus léger.
-        ndk { abiFilters += listOf("arm64-v8a") }
+        // L'essai automatique sur émulateur compile une variante x86_64 (-Pabi=x86_64).
+        ndk { abiFilters += listOf((project.findProperty("abi") as String?) ?: "arm64-v8a") }
     }
 
     val cheminCle = System.getenv("KEYSTORE_FILE")
@@ -45,6 +46,8 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfigs.findByName("release")?.let { signingConfig = it }
+            // Essai automatique : version optimisée signée avec la clé de débogage (jamais publiée).
+            if (project.hasProperty("essai")) signingConfig = signingConfigs.getByName("debug")
         }
     }
 
