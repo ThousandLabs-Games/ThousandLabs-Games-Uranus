@@ -1,0 +1,6 @@
+#!/bin/sh
+# Uranus pour Linux : lance le moteur avec le profil Uranus.
+ICI="$(dirname "$(readlink -f "$0")")"
+PROFIL="${XDG_DATA_HOME:-$HOME/.local/share}/uranus/profil"
+mkdir -p "$PROFIL"
+exec "$ICI/firefox" --name uranus --class Uranus --profile "$PROFIL" "$@"

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Uranus</string>
+    <string name="raccourci_onglet">Nouvel onglet</string>
+    <string name="raccourci_prive">Onglet privé</string>
+</resources>

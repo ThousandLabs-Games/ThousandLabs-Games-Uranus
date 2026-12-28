@@ -1,0 +1,89 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
+// Version unique de l'application : le versionCode en est déduit automatiquement.
+val versionNom = "1.0.0"
+val versionCodeCalcule = versionNom.split(".").map { it.toInt() }.let { it[0] * 10000 + it[1] * 100 + it[2] }
+
+// Moteur Gecko : branche « release » de Firefox (versions de sécurité suivies automatiquement).
+val versionGecko = "162.+"
+
+android {
+    namespace = "com.thousandlabs.uranus"
+    compileSdk {
+        version = release(37)
+    }
+
+    defaultConfig {
+        applicationId = "com.thousandlabs.uranus"
+        minSdk = 29
+        targetSdk = 36
+        versionCode = versionCodeCalcule
+        versionName = versionNom
+        // Téléphones actuels (64 bits) : APK deux fois plus léger.
+        ndk { abiFilters += listOf("arm64-v8a") }
+    }
+
+    val cheminCle = System.getenv("KEYSTORE_FILE")
+    signingConfigs {
+        if (cheminCle != null && file(cheminCle).exists()) {
+            create("release") {
+                storeFile = file(cheminCle)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfigs.findByName("release")?.let { signingConfig = it }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+}
+
+dependencies {
+    implementation("org.mozilla.geckoview:geckoview:$versionGecko")
+
+    val composeBom = platform("androidx.compose:compose-bom:2026.09.00")
+    implementation(composeBom)
+
+    implementation("androidx.core:core-ktx:1.19.1")
+    implementation("androidx.activity:activity-compose:1.13.0")
+    implementation("androidx.fragment:fragment-ktx:1.9.1")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.0")
+    implementation("androidx.biometric:biometric:1.1.0")
+    implementation("androidx.media:media:1.7.0")
+
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended:1.7.8")
+}

@@ -1,0 +1,22 @@
+## Uranus 1.0.0
+
+Première version d'Uranus, le navigateur principal de Thousand Labs Games, sur Android et sur PC.
+
+**Protection**
+- uBlock Origin installé d'office, avec ses listes de filtres mises à jour automatiquement.
+- Protection stricte contre le pistage du moteur Gecko : pisteurs, réseaux sociaux, mineurs de cryptomonnaie, cookies isolés par site.
+- Résistance à l'empreinte numérique, Global Privacy Control, nettoyage des paramètres de pistage dans les liens.
+- DNS chiffré intégré (Mullvad avec blocage des pubs par défaut) et mode HTTPS uniquement.
+- Refus automatique des bannières de cookies. Aucune télémétrie, aucune donnée envoyée à Thousand Labs.
+
+**Navigation**
+- DuckDuckGo par défaut (Brave Search, Startpage, Qwant, Mojeek, Google au choix).
+- Extensions Firefox depuis le catalogue officiel, avec confirmation des autorisations.
+- Onglets privés violets, verrouillables par code ou empreinte, sans captures d'écran.
+- Traduction des pages sur le téléphone, lecture en arrière-plan, enregistrement en PDF, version ordinateur, recherche dans la page.
+- Favoris avec dossiers, import et export au format de Brave, Chrome et Firefox ; historique avec recherche.
+
+**Fichiers**
+- `Uranus-1.0.0.apk` : Android (téléphones 64 bits, Android 10 ou plus récent).
+- `Uranus-Setup-1.0.0.exe` : Windows 10 et 11, installation sans droits administrateur.
+- `Uranus-1.0.0-linux-x86_64.tar.xz` : Linux 64 bits ; décompresser puis lancer `installer.sh`.

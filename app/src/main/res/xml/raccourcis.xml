@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="nouvel_onglet"
+        android:enabled="true"
+        android:icon="@drawable/ic_raccourci_onglet"
+        android:shortcutShortLabel="@string/raccourci_onglet">
+        <intent
+            android:action="com.thousandlabs.uranus.NOUVEL_ONGLET"
+            android:targetPackage="com.thousandlabs.uranus"
+            android:targetClass="com.thousandlabs.uranus.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="onglet_prive"
+        android:enabled="true"
+        android:icon="@drawable/ic_raccourci_prive"
+        android:shortcutShortLabel="@string/raccourci_prive">
+        <intent
+            android:action="com.thousandlabs.uranus.ONGLET_PRIVE"
+            android:targetPackage="com.thousandlabs.uranus"
+            android:targetClass="com.thousandlabs.uranus.MainActivity" />
+    </shortcut>
+</shortcuts>
