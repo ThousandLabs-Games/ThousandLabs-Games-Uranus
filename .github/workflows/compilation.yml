@@ -85,6 +85,9 @@ jobs:
       - name: Outils
         run: sudo apt-get update -qq && sudo apt-get install -y -qq nsis p7zip-full xz-utils > /dev/null
 
+      - name: Vérification de la configuration
+        run: python3 -m json.tool desktop/commun/policies.json > /dev/null && echo "Politiques valides"
+
       - name: Windows
         run: |
           set -e

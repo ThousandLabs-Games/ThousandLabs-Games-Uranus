@@ -94,13 +94,17 @@ object Extensions {
         automatiques += ID_UBLOCK
         runtime.webExtensionController.install(URL_UBLOCK, WebExtensionController.INSTALLATION_METHOD_MANAGER).accept(
             { e ->
+                if (com.thousandlabs.uranus.BuildConfig.ESSAI) android.util.Log.i("UranusEssai", "uBlock Origin installé : ${e?.metaData?.version}")
                 if (e != null) {
                     runtime.webExtensionController.setAllowedInPrivateBrowsing(e, true)
                     message.value = "uBlock Origin est installé et actif."
                 }
                 rafraichir(runtime, onPopup)
             },
-            { message.value = "uBlock Origin n'a pas pu être installé (pas de connexion ?). Nouvel essai au prochain lancement." }
+            { t ->
+                if (com.thousandlabs.uranus.BuildConfig.ESSAI) android.util.Log.w("UranusEssai", "uBlock Origin : échec", t)
+                message.value = "uBlock Origin n'a pas pu être installé (pas de connexion ?). Nouvel essai au prochain lancement."
+            }
         )
     }
 

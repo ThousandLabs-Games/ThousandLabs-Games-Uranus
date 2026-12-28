@@ -12,6 +12,7 @@ adb logcat -c
 adb shell am start -n $PKG/.MainActivity
 sleep 40
 capture 1-accueil
+adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 && echo "Accueil : $(adb shell cat /sdcard/ui.xml | grep -oE 'text=\"[^\"]+\"' | head -15 | tr '\n' ' ')"
 vivant accueil
 adb shell am start -a android.intent.action.VIEW -d "https://duckduckgo.com/?q=planete+uranus" $PKG
 sleep 25
@@ -31,5 +32,9 @@ capture 5-pistage
 vivant pistage
 adb logcat -d > essai/logcat.txt
 echo "----- Erreurs relevées -----"
-grep -E "FATAL EXCEPTION|AndroidRuntime: |Process: $PKG|Caused by|uBlock|ublock|WebExtension|GeckoRuntime.*rror" essai/logcat.txt | head -60
+grep -E "FATAL EXCEPTION|AndroidRuntime: |Process: $PKG" essai/logcat.txt | head -30
+echo "----- Journal d'Uranus -----"
+grep -E "UranusEssai|addons.xpi|GeckoConsole.*(ERROR|WARN)" essai/logcat.txt | cut -c1-300 | head -60
+echo "----- Texte à l'écran -----"
+adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 && adb shell cat /sdcard/ui.xml | grep -oE 'text="[^"]+"' | head -40
 exit $ECHEC

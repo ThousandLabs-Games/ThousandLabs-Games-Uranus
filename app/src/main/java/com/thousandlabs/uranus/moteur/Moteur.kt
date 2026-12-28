@@ -98,8 +98,9 @@ object Moteur {
             s.setTrustedRecursiveResolverMode(GeckoRuntimeSettings.TRR_MODE_OFF)
         } else {
             s.setTrustedRecursiveResolverUri(dns.uri)
-            // Mode « DNS chiffré uniquement » : aucune requête DNS en clair, même en cas de panne.
-            s.setTrustedRecursiveResolverMode(GeckoRuntimeSettings.TRR_MODE_ONLY)
+            // DNS chiffré en priorité ; le DNS du téléphone ne sert qu'en secours si le service chiffré
+            // est injoignable, pour ne jamais se retrouver sans connexion.
+            s.setTrustedRecursiveResolverMode(GeckoRuntimeSettings.TRR_MODE_FIRST)
         }
     }
 

@@ -238,8 +238,10 @@ object Navigateur {
                 return GeckoResult.fromValue(nouveau.session)
             }
 
-            override fun onLoadError(session: GeckoSession, uri: String?, error: WebRequestError): GeckoResult<String>? =
-                GeckoResult.fromValue(pageErreur(uri ?: "", error))
+            override fun onLoadError(session: GeckoSession, uri: String?, error: WebRequestError): GeckoResult<String>? {
+                if (com.thousandlabs.uranus.BuildConfig.ESSAI) android.util.Log.w("UranusEssai", "Erreur ${error.code} (catégorie ${error.category}) : $uri")
+                return GeckoResult.fromValue(pageErreur(uri ?: "", error))
+            }
         })
 
         s.setProgressDelegate(object : GeckoSession.ProgressDelegate {
@@ -250,6 +252,7 @@ object Navigateur {
             }
 
             override fun onPageStop(session: GeckoSession, success: Boolean) {
+                if (com.thousandlabs.uranus.BuildConfig.ESSAI) android.util.Log.i("UranusEssai", "Page ${if (success) "chargée" else "en échec"} : ${o.url} | ${o.titre}")
                 o.chargement = false
                 o.progression = 100
                 sauvegarder()
@@ -310,6 +313,7 @@ object Navigateur {
 
         s.setContentBlockingDelegate(object : ContentBlocking.Delegate {
             override fun onContentBlocked(session: GeckoSession, event: ContentBlocking.BlockEvent) {
+                if (com.thousandlabs.uranus.BuildConfig.ESSAI && o.bloques < 3) android.util.Log.i("UranusEssai", "Pisteur bloqué sur ${o.url}")
                 o.bloques += 1
                 reglages.pisteursBloques = reglages.pisteursBloques + 1
             }

@@ -23,6 +23,8 @@ android {
         targetSdk = 36
         versionCode = versionCodeCalcule
         versionName = versionNom
+        // Journal de diagnostic : actif uniquement dans les versions d'essai automatique, jamais publiées.
+        buildConfigField("boolean", "ESSAI", if (project.hasProperty("essai")) "true" else "false")
         // Téléphones actuels (64 bits) : APK deux fois plus léger.
         // L'essai automatique sur émulateur compile une variante x86_64 (-Pabi=x86_64).
         ndk { abiFilters += listOf((project.findProperty("abi") as String?) ?: "arm64-v8a") }
