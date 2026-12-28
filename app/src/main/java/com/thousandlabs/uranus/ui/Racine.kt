@@ -49,7 +49,7 @@ fun Racine(verrouille: Boolean, onDeverrouille: () -> Unit, onQuitter: () -> Uni
             else Navigateur.nouvelOnglet(url, prive = false)
             ecran = Ecran.NAVIGATEUR
         }
-        val retour = { ecran = if (ecran == Ecran.PROTECTION || ecran == Ecran.GUIDE || ecran == Ecran.NOUVEAUTES || ecran == Ecran.MISES_A_JOUR || ecran == Ecran.ICONE) Ecran.REGLAGES else Ecran.NAVIGATEUR }
+        val retour = { ecran = if (ecran == Ecran.PROTECTION || ecran == Ecran.GUIDE || ecran == Ecran.NOUVEAUTES || ecran == Ecran.MISES_A_JOUR || ecran == Ecran.ICONE || ecran == Ecran.THEMES) Ecran.REGLAGES else Ecran.NAVIGATEUR }
         if (ecran != Ecran.NAVIGATEUR) BackHandler { retour() }
 
         Box(Modifier.fillMaxSize()) {

@@ -201,7 +201,10 @@ fun MessageVide(icone: ImageVector, titre: String, texte: String) {
 @Composable
 fun Initiale(url: String, taille: Int = 40) {
     val h = hote(url)
-    val lettre = h.firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()?.toString() ?: "·"
+    // « fr.wikipedia.org » ou « m.youtube.com » : la lettre vient du nom du site, pas de la langue ni de la version mobile.
+    val parties = h.split('.')
+    val nom = if (parties.size > 2 && (parties[0].length <= 2 || parties[0] in setOf("web", "mobile", "app"))) parties[1] else parties[0]
+    val lettre = nom.firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()?.toString() ?: "·"
     val teintes = listOf(0xFF2B5F8A, 0xFF4B3F99, 0xFF1F6B5C, 0xFF7A3E66, 0xFF6B5A1F, 0xFF2F4A7D, 0xFF5E2F7D, 0xFF2D6B3A)
     val fond = Color(teintes[(h.hashCode() and 0x7fffffff) % teintes.size])
     Box(
