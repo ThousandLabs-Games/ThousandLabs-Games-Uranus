@@ -13,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.AdsClick
+import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.AutoDelete
 import androidx.compose.material.icons.outlined.Cookie
 import androidx.compose.material.icons.outlined.Code
@@ -31,7 +32,9 @@ import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PrivacyTip
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Restore
+import androidx.compose.material.icons.outlined.SwipeLeft
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.SystemUpdate
@@ -98,11 +101,16 @@ fun EcranReglages(onRetour: () -> Unit, aller: (Ecran) -> Unit, onOuvrir: (Strin
 
             TitreSection("Apparence et confort")
             LigneAction(Icons.Outlined.Palette, "Thème", r.theme.nom) { choixTheme = true }
-            LigneInterrupteur(Icons.Outlined.DarkMode, "Pages en mode sombre", "Demande aux sites leur version sombre quand le thème est sombre", r.theme != Theme.CLAIR) {
-                r.theme = if (it) Theme.SOMBRE else Theme.CLAIR; appliquer()
+            LigneAction(Icons.Outlined.Apps, "Icône de l'application",
+                if (com.thousandlabs.uranus.IconeDuMoment.fixe < 0) "Selon l'heure, plage par plage" else "Toujours : " + com.thousandlabs.uranus.IconeDuMoment.voulue().nom) { aller(Ecran.ICONE) }
+            LigneInterrupteur(Icons.Outlined.DarkMode, "Mode sombre sur tous les sites", "Assombrit aussi les sites qui n'ont pas de version sombre (Dark Reader)", r.pagesSombres) {
+                r.pagesSombres = it
+                com.thousandlabs.uranus.moteur.Extensions.modeSombreForce(Navigateur.runtime, it, Navigateur::ouvrirPopup)
             }
             LigneInterrupteur(Icons.Outlined.VerticalAlignBottom, "Barre d'adresse en bas", "Plus facile à atteindre d'une main", r.barreEnBas) { r.barreEnBas = it }
             LigneInterrupteur(Icons.Outlined.UnfoldLess, "Masquer la barre en faisant défiler", null, r.masquerBarreAuDefilement) { r.masquerBarreAuDefilement = it }
+            LigneInterrupteur(Icons.Outlined.Refresh, "Tirer vers le bas pour recharger", "En haut de la page", r.tirerPourRecharger) { r.tirerPourRecharger = it }
+            LigneInterrupteur(Icons.Outlined.SwipeLeft, "Glisser sur la barre pour changer d'onglet", "Vers la gauche : onglet suivant, vers la droite : précédent", r.gestesBarre) { r.gestesBarre = it }
             LigneInterrupteur(Icons.Outlined.MusicNote, "Lecture en arrière-plan", "Les vidéos et la musique continuent écran éteint ou dans une autre application", r.lectureArrierePlan) { r.lectureArrierePlan = it }
             LigneInterrupteur(Icons.Outlined.ZoomIn, "Zoom sur tous les sites", "Même ceux qui l'interdisent", r.zoomForce) { r.zoomForce = it; appliquer() }
             var taille by remember { mutableFloatStateOf(r.tailleTexte.toFloat()) }

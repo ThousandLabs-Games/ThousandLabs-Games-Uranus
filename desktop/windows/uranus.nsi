@@ -33,7 +33,11 @@ Section "Uranus"
   SetOutPath "$INSTDIR"
   File /r "${SOURCE}\*.*"
   File "uranus.ico"
-  CreateDirectory "$APPDATA\Uranus\Profil"
+  CreateDirectory "$APPDATA\Uranus\Profil\chrome"
+  SetOutPath "$APPDATA\Uranus\Profil\chrome"
+  File "userChrome.css"
+  File "userContent.css"
+  SetOutPath "$INSTDIR"
   CreateShortCut "$SMPROGRAMS\Uranus.lnk" "$INSTDIR\firefox.exe" '--profile "$APPDATA\Uranus\Profil"' "$INSTDIR\uranus.ico" 0
   CreateShortCut "$SMPROGRAMS\Uranus (onglet privé).lnk" "$INSTDIR\firefox.exe" '--profile "$APPDATA\Uranus\Profil" --private-window' "$INSTDIR\uranus.ico" 0
   CreateShortCut "$DESKTOP\Uranus.lnk" "$INSTDIR\firefox.exe" '--profile "$APPDATA\Uranus\Profil"' "$INSTDIR\uranus.ico" 0

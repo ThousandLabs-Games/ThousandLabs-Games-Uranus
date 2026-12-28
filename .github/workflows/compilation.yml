@@ -101,7 +101,7 @@ jobs:
           cp desktop/commun/policies.json "$C/distribution/policies.json"
           cp desktop/commun/autoconfig.js "$C/defaults/pref/autoconfig.js"
           cp desktop/commun/uranus.cfg "$C/uranus.cfg"
-          cp desktop/windows/uranus.ico desktop/windows/uranus.nsi .
+          cp desktop/windows/uranus.ico desktop/windows/uranus.nsi desktop/commun/userChrome.css desktop/commun/userContent.css .
           makensis -V2 -DVERSION="$VERSION" -DSOURCE="$C" uranus.nsi
           ls -la Uranus-Setup-*.exe
 
@@ -118,7 +118,7 @@ jobs:
           cp desktop/commun/policies.json "$F/distribution/policies.json"
           cp desktop/commun/autoconfig.js "$F/defaults/pref/autoconfig.js"
           cp desktop/commun/uranus.cfg "$F/uranus.cfg"
-          cp desktop/linux/uranus desktop/linux/installer.sh desktop/commun/uranus.svg "$F/"
+          cp desktop/linux/uranus desktop/linux/installer.sh desktop/commun/uranus.svg desktop/commun/userChrome.css desktop/commun/userContent.css "$F/"
           mv "$F" esr-linux-x/Uranus
           tar -C esr-linux-x -cJf "Uranus-$VERSION-linux-x86_64.tar.xz" Uranus
           ls -la Uranus-*.tar.xz

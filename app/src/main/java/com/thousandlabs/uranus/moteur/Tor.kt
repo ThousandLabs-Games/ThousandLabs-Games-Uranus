@@ -24,9 +24,19 @@ object Tor {
     val etat = mutableStateOf(Etat.ARRETE)
     private var lance = false
 
+    @Volatile private var service: TorService? = null
+
     private val connexion = object : ServiceConnection {
-        override fun onServiceConnected(name: ComponentName?, service: IBinder?) {}
-        override fun onServiceDisconnected(name: ComponentName?) { etat.value = Etat.ARRETE }
+        override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
+            service = (binder as? TorService.LocalBinder)?.service
+        }
+        override fun onServiceDisconnected(name: ComponentName?) { service = null; etat.value = Etat.ARRETE }
+    }
+
+    /** Demande à Tor de nouveaux circuits : les sites voient une autre adresse IP. */
+    fun nouvelleIdentite() {
+        val s = service ?: return
+        Thread { runCatching { s.torControlConnection?.signal("NEWNYM") } }.start()
     }
 
     private val recepteur = object : BroadcastReceiver() {

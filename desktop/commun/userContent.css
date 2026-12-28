@@ -1,0 +1,6 @@
+/* Uranus : page Nouvel onglet aux couleurs d'Uranus. */
+@-moz-document url("about:home"), url("about:newtab") {
+  body { background-color: #061322 !important; color: #E3F1F4 !important; }
+  .search-handoff-button, .search-wrapper input { background-color: #183245 !important; color: #E3F1F4 !important; border-color: #203B4B !important; }
+  .top-site-outer .tile { background-color: #0D2233 !important; }
+}

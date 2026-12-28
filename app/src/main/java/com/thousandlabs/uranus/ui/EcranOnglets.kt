@@ -1,6 +1,21 @@
 package com.thousandlabs.uranus.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -55,7 +70,15 @@ import com.thousandlabs.uranus.moteur.Onglet
 @Composable
 fun EcranOnglets(onRetour: () -> Unit, onVerrouPrive: (() -> Unit) -> Unit) {
     var prives by remember { mutableStateOf(Navigateur.courant?.prive ?: false) }
-    val liste = Navigateur.onglets.filter { it.prive == prives && !it.popup }
+    var filtre by remember { mutableStateOf("") }
+    var groupeChoisi by remember { mutableStateOf<String?>(null) }
+    var aRanger by remember { mutableStateOf<Onglet?>(null) }
+    val tous = Navigateur.onglets.filter { it.prive == prives && !it.popup }
+    val groupes = tous.map { it.groupe }.filter { it.isNotBlank() }.distinct().sorted()
+    val liste = tous.filter { o ->
+        (groupeChoisi == null || o.groupe == groupeChoisi) &&
+            (filtre.isBlank() || o.titre.contains(filtre, true) || o.url.contains(filtre, true))
+    }
 
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
@@ -81,7 +104,31 @@ fun EcranOnglets(onRetour: () -> Unit, onVerrouPrive: (() -> Unit) -> Unit) {
                         IconButton(onClick = { Navigateur.fermerTout(prives) }) { Icon(Icons.Outlined.DeleteSweep, "Tout fermer") }
                     }
                 }
-                if (liste.isEmpty()) {
+                if (tous.size > 3 || groupes.isNotEmpty()) {
+                    OutlinedTextField(
+                        filtre, { filtre = it }, singleLine = true,
+                        placeholder = { Text("Rechercher dans les onglets") },
+                        leadingIcon = { Icon(Icons.Outlined.Search, null) },
+                        trailingIcon = { if (filtre.isNotEmpty()) IconButton(onClick = { filtre = "" }) { Icon(Icons.Outlined.Close, "Effacer") } },
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+                    )
+                }
+                if (groupes.isNotEmpty()) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 6.dp)
+                    ) {
+                        FilterChip(selected = groupeChoisi == null, onClick = { groupeChoisi = null }, label = { Text("Tous") })
+                        groupes.forEach { g ->
+                            FilterChip(selected = groupeChoisi == g, onClick = { groupeChoisi = if (groupeChoisi == g) null else g },
+                                label = { Text("$g (${tous.count { it.groupe == g }})") }, leadingIcon = { Icon(Icons.Outlined.Folder, null, Modifier.size(16.dp)) })
+                        }
+                    }
+                }
+                if (liste.isEmpty() && (filtre.isNotBlank() || groupeChoisi != null)) {
+                    MessageVide(Icons.Outlined.Search, "Aucun onglet trouvé", "Essayez un autre mot ou un autre groupe.")
+                } else if (liste.isEmpty()) {
                     MessageVide(
                         if (prives) Icons.Outlined.VisibilityOff else Icons.Outlined.Tab,
                         if (prives) "Aucun onglet privé" else "Aucun onglet",
@@ -98,13 +145,17 @@ fun EcranOnglets(onRetour: () -> Unit, onVerrouPrive: (() -> Unit) -> Unit) {
                         items(liste, key = { it.id }) { o ->
                             CarteOnglet(o, actif = o === Navigateur.courant, onOuvrir = {
                                 Navigateur.selectionner(o); onRetour()
-                            }, onFermer = { Navigateur.fermer(o) })
+                            }, onFermer = { Navigateur.fermer(o) }, onRanger = { aRanger = o })
                         }
                     }
                 }
             }
             ExtendedFloatingActionButton(
-                onClick = { Navigateur.nouvelOnglet(null, prives); onRetour() },
+                onClick = {
+                    val n = Navigateur.nouvelOnglet(null, prives)
+                    if (groupeChoisi != null) n.groupe = groupeChoisi!!
+                    onRetour()
+                },
                 icon = { Icon(Icons.Outlined.Add, null) },
                 text = { Text(if (prives) "Onglet privé" else "Nouvel onglet") },
                 containerColor = if (prives) VioletPrive else MaterialTheme.colorScheme.primaryContainer,
@@ -113,19 +164,53 @@ fun EcranOnglets(onRetour: () -> Unit, onVerrouPrive: (() -> Unit) -> Unit) {
             )
         }
     }
+    aRanger?.let { o ->
+        var nom by remember(o.id) { mutableStateOf(o.groupe) }
+        AlertDialog(
+            onDismissRequest = { aRanger = null },
+            title = { Text("Ranger dans un groupe") },
+            text = {
+                Column {
+                    OutlinedTextField(nom, { nom = it.take(30) }, singleLine = true, label = { Text("Nom du groupe") })
+                    if (groupes.isNotEmpty()) {
+                        Spacer(Modifier.size(8.dp))
+                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            groupes.forEach { g -> AssistChip(onClick = { nom = g }, label = { Text(g) }) }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { o.groupe = nom.trim(); aRanger = null; Navigateur.sauvegarder() }) { Text("Ranger") } },
+            dismissButton = { TextButton(onClick = { o.groupe = ""; aRanger = null; Navigateur.sauvegarder() }) { Text("Sans groupe") } }
+        )
+    }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun CarteOnglet(o: Onglet, actif: Boolean, onOuvrir: () -> Unit, onFermer: () -> Unit) {
+private fun CarteOnglet(o: Onglet, actif: Boolean, onOuvrir: () -> Unit, onFermer: () -> Unit, onRanger: () -> Unit) {
+    // Glisser la carte sur le côté pour fermer l'onglet.
+    var decalage by remember(o.id) { mutableFloatStateOf(0f) }
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         border = if (actif) BorderStroke(2.dp, if (o.prive) VioletPriveClair else MaterialTheme.colorScheme.primary) else null,
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onOuvrir)
+        modifier = Modifier
+            .fillMaxWidth()
+            .graphicsLayer { translationX = decalage; alpha = 1f - (kotlin.math.abs(decalage) / 600f).coerceIn(0f, 0.7f) }
+            .pointerInput(o.id) {
+                detectHorizontalDragGestures(
+                    onDragEnd = { if (kotlin.math.abs(decalage) > 220f) onFermer() else decalage = 0f },
+                    onDragCancel = { decalage = 0f },
+                    onHorizontalDrag = { _, d -> decalage += d }
+                )
+            }
+            .combinedClickable(onClick = onOuvrir, onLongClick = onRanger)
     ) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 10.dp, end = 2.dp, top = 2.dp)) {
-                if (!o.accueil) Initiale(o.url, 20)
+                if (o.groupe.isNotBlank()) Icon(Icons.Outlined.Folder, o.groupe, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
+                else if (!o.accueil) Initiale(o.url, 20)
                 Spacer(Modifier.width(8.dp))
                 Text(
                     if (o.accueil) "Nouvel onglet" else o.titre.ifBlank { hote(o.url) },

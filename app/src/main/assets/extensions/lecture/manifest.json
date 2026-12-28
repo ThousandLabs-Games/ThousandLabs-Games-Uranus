@@ -1,0 +1,14 @@
+{
+  "manifest_version": 2,
+  "name": "Mode lecture Uranus",
+  "version": "1.0",
+  "description": "Affiche l'article seul, sans publicité ni distraction.",
+  "browser_specific_settings": { "gecko": { "id": "lecture@uranus.thousandlabs" } },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["Readability.js", "lecture.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

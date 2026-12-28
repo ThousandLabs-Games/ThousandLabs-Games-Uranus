@@ -1,0 +1,20 @@
+/* Uranus : couleurs de l'interface (sur le thème sombre de Firefox). */
+:root {
+  --toolbar-bgcolor: #0D2233 !important;
+  --toolbar-color: #E3F1F4 !important;
+  --toolbar-field-background-color: #183245 !important;
+  --toolbar-field-focus-background-color: #12293B !important;
+  --toolbar-field-color: #E3F1F4 !important;
+  --toolbar-field-focus-border-color: #5ED9D6 !important;
+  --lwt-accent-color: #061322 !important;
+  --lwt-text-color: #E3F1F4 !important;
+  --tab-selected-bgcolor: #0D2233 !important;
+  --tab-line-color: #5ED9D6 !important;
+  --focus-outline-color: #5ED9D6 !important;
+  --toolbarbutton-icon-fill-attention: #5ED9D6 !important;
+  --arrowpanel-background: #0D2233 !important;
+  --arrowpanel-color: #E3F1F4 !important;
+  --sidebar-background-color: #0A1B2B !important;
+}
+#navigator-toolbox { background-color: #061322 !important; }
+.tab-background[selected] { border-top: 2px solid #5ED9D6 !important; }

@@ -29,6 +29,11 @@ object Extensions {
 
     const val ID_UBLOCK = "uBlock0@raymondhill.net"
     private const val URL_UBLOCK = "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi"
+    const val ID_DARKREADER = "addon@darkreader.org"
+    private const val URL_DARKREADER = "https://addons.mozilla.org/firefox/downloads/latest/darkreader/latest.xpi"
+    /** Extension interne du mode lecture (fournie avec l'application, jamais téléchargée). */
+    const val ID_LECTURE = "lecture@uranus.thousandlabs"
+    private const val URL_LECTURE = "resource://android/assets/extensions/lecture/"
     const val URL_CATALOGUE = "https://addons.mozilla.org/android/"
 
     val liste = mutableStateListOf<WebExtension>()
@@ -78,8 +83,12 @@ object Extensions {
             override fun onEnabled(extension: WebExtension) { rafraichir(runtime, onPopup) }
             override fun onDisabled(extension: WebExtension) { rafraichir(runtime, onPopup) }
         })
+        runtime.webExtensionController.ensureBuiltIn(URL_LECTURE, ID_LECTURE).accept({ e ->
+            if (e != null) runtime.webExtensionController.setAllowedInPrivateBrowsing(e, true)
+        }, { })
         rafraichir(runtime, onPopup) { installees ->
             if (reglages.bloqueur && installees.none { it.id == ID_UBLOCK }) installerUblock(runtime, onPopup)
+            if (reglages.pagesSombres && installees.none { it.id == ID_DARKREADER }) installerAuto(runtime, ID_DARKREADER, URL_DARKREADER, "Dark Reader", onPopup)
             val jour = 24L * 3600 * 1000
             if (System.currentTimeMillis() - reglages.derniereMajExtensions > jour) {
                 reglages.derniereMajExtensions = System.currentTimeMillis()
@@ -108,6 +117,30 @@ object Extensions {
         )
     }
 
+    /** Installation sans confirmation d'une extension choisie par Uranus (Dark Reader…). */
+    fun installerAuto(runtime: GeckoRuntime, id: String, url: String, nom: String, onPopup: OuvrirPopup) {
+        automatiques += id
+        runtime.webExtensionController.install(url, WebExtensionController.INSTALLATION_METHOD_MANAGER).accept(
+            { e ->
+                if (e != null) {
+                    runtime.webExtensionController.setAllowedInPrivateBrowsing(e, true)
+                    message.value = "$nom est installé et actif."
+                }
+                rafraichir(runtime, onPopup)
+            },
+            { message.value = "$nom n'a pas pu être installé (pas de connexion ?). Nouvel essai au prochain lancement." }
+        )
+    }
+
+    /** Mode sombre forcé sur tous les sites : active, installe ou coupe Dark Reader. */
+    fun modeSombreForce(runtime: GeckoRuntime, oui: Boolean, onPopup: OuvrirPopup) {
+        val e = liste.firstOrNull { it.id == ID_DARKREADER }
+        when {
+            e != null -> activer(runtime, e, oui, onPopup)
+            oui -> installerAuto(runtime, ID_DARKREADER, URL_DARKREADER, "Dark Reader", onPopup)
+        }
+    }
+
     fun installerDepuisUrl(runtime: GeckoRuntime, url: String, onPopup: OuvrirPopup) {
         runtime.webExtensionController.install(url, WebExtensionController.INSTALLATION_METHOD_MANAGER).accept(
             { e -> if (e != null) message.value = "${e.metaData.name ?: "Extension"} est installée."; rafraichir(runtime, onPopup) },
@@ -129,7 +162,7 @@ object Extensions {
         runtime.webExtensionController.list().accept({ l ->
             val extensions = l ?: emptyList()
             liste.clear()
-            liste.addAll(extensions.sortedBy { (it.metaData.name ?: it.id).lowercase() })
+            liste.addAll(extensions.filter { !it.isBuiltIn }.sortedBy { (it.metaData.name ?: it.id).lowercase() })
             extensions.forEach { e ->
                 e.setActionDelegate(object : WebExtension.ActionDelegate {
                     override fun onBrowserAction(extension: WebExtension, session: GeckoSession?, action: WebExtension.Action) {

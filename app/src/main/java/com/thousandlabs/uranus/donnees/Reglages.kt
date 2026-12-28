@@ -123,6 +123,13 @@ class Reglages(context: Context) {
     private val _masquerBarre = b("masquer_barre", true)
     var masquerBarreAuDefilement: Boolean get() = _masquerBarre.value; set(v) { _masquerBarre.value = v; put("masquer_barre", v) }
 
+    private val _tirer = b("tirer_recharger", true)
+    var tirerPourRecharger: Boolean get() = _tirer.value; set(v) { _tirer.value = v; put("tirer_recharger", v) }
+
+    private val _gestes = b("gestes_barre", true)
+    /** Glisser sur la barre d'adresse pour passer d'un onglet à l'autre. */
+    var gestesBarre: Boolean get() = _gestes.value; set(v) { _gestes.value = v; put("gestes_barre", v) }
+
     private val _arrierePlan = b("lecture_arriere_plan", true)
     var lectureArrierePlan: Boolean get() = _arrierePlan.value; set(v) { _arrierePlan.value = v; put("lecture_arriere_plan", v) }
 

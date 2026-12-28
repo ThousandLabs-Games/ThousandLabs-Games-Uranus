@@ -16,6 +16,10 @@ Première version d'Uranus, le navigateur principal de Thousand Labs Games, sur 
 - Onglets privés violets, verrouillables par code ou empreinte, sans captures d'écran.
 - Traduction des pages sur le téléphone, lecture en arrière-plan, enregistrement en PDF, version ordinateur, recherche dans la page.
 - Favoris avec dossiers, import et export au format de Brave, Chrome et Firefox ; historique avec recherche.
+- Mode lecture, mode sombre sur tous les sites (Dark Reader), groupes et recherche d'onglets.
+- Gestes : tirer pour recharger, glisser sur la barre pour changer d'onglet, glisser une carte pour la fermer.
+- Protection réglable site par site, « Nouvelle identité » en mode Tor.
+- Quatre icônes qui changent selon l'heure.
 
 **Fichiers**
 - `Uranus-1.0.0.apk` : Android (téléphones 64 bits, Android 10 ou plus récent).

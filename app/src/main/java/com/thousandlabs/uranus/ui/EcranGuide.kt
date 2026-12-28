@@ -11,10 +11,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ChromeReaderMode
 import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Extension
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MusicNote
@@ -41,7 +45,7 @@ private val rubriques = listOf(
     Rubrique(Icons.Outlined.Search, "Rechercher et naviguer",
         "Touchez la barre d'adresse pour rechercher avec DuckDuckGo ou saisir une adresse. Les suggestions viennent de vos favoris, de votre historique et du moteur de recherche. La flèche à droite d'une suggestion la complète sans lancer la recherche. Le moteur se change dans Réglages, Recherche."),
     Rubrique(Icons.Outlined.Shield, "Le bouclier",
-        "Le bouclier à gauche de l'adresse indique combien de pisteurs ont été bloqués sur la page. Touchez-le pour voir l'état de la protection et ouvrir uBlock Origin, par exemple pour désactiver le blocage sur un site qui ne fonctionne pas."),
+        "Le bouclier à gauche de l'adresse indique combien de pisteurs ont été bloqués sur la page. Touchez-le pour voir l'état de la protection, couper la protection sur un site qui ne fonctionne pas, ou ouvrir uBlock Origin pour y couper le bloqueur de pubs. En mode Tor, il propose aussi « Nouvelle identité »."),
     Rubrique(Icons.Outlined.Lock, "Quatre couches de protection",
         "1. uBlock Origin bloque les publicités et les scripts indésirables. 2. La protection stricte du moteur Gecko bloque les pisteurs, les boutons des réseaux sociaux et les mineurs, et isole les cookies de chaque site. 3. Le DNS chiffré empêche votre opérateur de voir les sites visités. 4. La résistance à l'empreinte numérique empêche les sites de vous reconnaître. Uranus n'envoie aucune statistique, à personne."),
     Rubrique(Icons.Outlined.Tab, "Onglets",
@@ -63,7 +67,15 @@ private val rubriques = listOf(
     Rubrique(Icons.Outlined.Dns, "DNS chiffré",
         "Par défaut, Mullvad avec blocage des pubs : sans compte et sans journal. Vous pouvez choisir Quad9, AdGuard, Cloudflare, ou le DNS privé de votre téléphone (Réglages, Protection, DNS chiffré)."),
     Rubrique(Icons.Outlined.TouchApp, "Gestes utiles",
-        "La barre se cache quand vous descendez dans une page et revient quand vous remontez. Le bouton retour du téléphone revient à la page précédente, puis à l'accueil. Version ordinateur, recherche dans la page et partage sont dans le menu.")
+        "Tirez la page vers le bas, tout en haut, pour la recharger. Glissez sur la barre d'adresse vers la gauche ou la droite pour passer à l'onglet suivant ou précédent. Dans la liste des onglets, glissez une carte sur le côté pour la fermer, et appuyez longuement dessus pour la ranger dans un groupe. La barre se cache quand vous descendez et revient quand vous remontez. Chaque geste se désactive dans Réglages, Apparence et confort."),
+    Rubrique(Icons.AutoMirrored.Outlined.ChromeReaderMode, "Mode lecture",
+        "Menu, Mode lecture : l'article s'affiche seul, sans publicité ni menus, avec le temps de lecture et des boutons A- et A+ pour la taille du texte. Tout se fait sur le téléphone."),
+    Rubrique(Icons.Outlined.DarkMode, "Mode sombre partout",
+        "Réglages, Apparence et confort, Mode sombre sur tous les sites : Dark Reader assombrit aussi les sites qui n'ont pas de version sombre. Son panneau, dans le menu, permet de l'ajuster ou de l'arrêter sur un site."),
+    Rubrique(Icons.Outlined.Folder, "Groupes et recherche d'onglets",
+        "Appuyez longuement sur un onglet pour le ranger dans un groupe (Cours, Projets…). Les groupes apparaissent en haut de la liste des onglets, avec un champ pour retrouver un onglet par son titre ou son adresse."),
+    Rubrique(Icons.Outlined.Apps, "Icône qui change avec l'heure",
+        "Uranus a quatre icônes : Emblème ailé le matin, U et impact l'après-midi, Orbite le soir, Bouclier la nuit. Elle change toute seule en arrière-plan. Réglages, Icône de l'application : choisir les heures, ou garder une seule icône.")
 )
 
 @Composable
@@ -92,7 +104,11 @@ private val nouveautes = listOf(
         "Moteur Gecko de Firefox, mis à jour avec les correctifs de sécurité de Firefox.",
         "uBlock Origin installé d'office, protection stricte contre le pistage, résistance à l'empreinte numérique, Global Privacy Control.",
         "DNS chiffré intégré (Mullvad avec blocage des pubs par défaut) et mode HTTPS uniquement.",
-        "Mode Tor intégré : toute la navigation passe par le réseau Tor, adresse IP masquée.",
+        "Mode Tor intégré : toute la navigation passe par le réseau Tor, adresse IP masquée, avec « Nouvelle identité ».",
+        "Mode lecture, mode sombre sur tous les sites (Dark Reader), groupes et recherche d'onglets.",
+        "Gestes : tirer pour recharger, glisser sur la barre pour changer d'onglet, glisser une carte pour la fermer.",
+        "Protection réglable site par site depuis le bouclier.",
+        "Quatre icônes qui changent selon l'heure, et une identité visuelle propre à Uranus.",
         "Extensions Firefox depuis le catalogue officiel, avec confirmation des autorisations.",
         "Onglets privés violets, verrouillables par code ou empreinte, sans captures d'écran.",
         "Traduction des pages sur le téléphone, lecture en arrière-plan, enregistrement en PDF, version ordinateur, recherche dans la page.",

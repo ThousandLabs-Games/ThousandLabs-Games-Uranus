@@ -2,5 +2,7 @@
 # Uranus pour Linux : lance le moteur avec le profil Uranus.
 ICI="$(dirname "$(readlink -f "$0")")"
 PROFIL="${XDG_DATA_HOME:-$HOME/.local/share}/uranus/profil"
-mkdir -p "$PROFIL"
+mkdir -p "$PROFIL/chrome"
+# Couleurs d'Uranus (copiées à chaque lancement pour suivre les mises à jour)
+cp -f "$ICI/userChrome.css" "$ICI/userContent.css" "$PROFIL/chrome/" 2>/dev/null
 exec "$ICI/firefox" --name uranus --class Uranus --profile "$PROFIL" "$@"

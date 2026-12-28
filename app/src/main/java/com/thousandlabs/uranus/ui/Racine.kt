@@ -25,7 +25,7 @@ import com.thousandlabs.uranus.moteur.Telechargements
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-enum class Ecran { NAVIGATEUR, ONGLETS, FAVORIS, HISTORIQUE, TELECHARGEMENTS, EXTENSIONS, REGLAGES, PROTECTION, GUIDE, NOUVEAUTES, MISES_A_JOUR, QUITTER }
+enum class Ecran { NAVIGATEUR, ONGLETS, FAVORIS, HISTORIQUE, TELECHARGEMENTS, EXTENSIONS, REGLAGES, PROTECTION, GUIDE, NOUVEAUTES, MISES_A_JOUR, ICONE, QUITTER }
 
 @Composable
 fun Racine(verrouille: Boolean, onDeverrouille: () -> Unit, onQuitter: () -> Unit, onFichier: (Invite.Fichier) -> Unit) {
@@ -48,7 +48,7 @@ fun Racine(verrouille: Boolean, onDeverrouille: () -> Unit, onQuitter: () -> Uni
             else Navigateur.nouvelOnglet(url, prive = false)
             ecran = Ecran.NAVIGATEUR
         }
-        val retour = { ecran = if (ecran == Ecran.PROTECTION || ecran == Ecran.GUIDE || ecran == Ecran.NOUVEAUTES || ecran == Ecran.MISES_A_JOUR) Ecran.REGLAGES else Ecran.NAVIGATEUR }
+        val retour = { ecran = if (ecran == Ecran.PROTECTION || ecran == Ecran.GUIDE || ecran == Ecran.NOUVEAUTES || ecran == Ecran.MISES_A_JOUR || ecran == Ecran.ICONE) Ecran.REGLAGES else Ecran.NAVIGATEUR }
         if (ecran != Ecran.NAVIGATEUR) BackHandler { retour() }
 
         Box(Modifier.fillMaxSize()) {
@@ -67,6 +67,7 @@ fun Racine(verrouille: Boolean, onDeverrouille: () -> Unit, onQuitter: () -> Uni
                 Ecran.GUIDE -> EcranGuide(retour)
                 Ecran.NOUVEAUTES -> EcranNouveautes(retour)
                 Ecran.MISES_A_JOUR -> EcranMisesAJour(retour)
+                Ecran.ICONE -> EcranIcone(retour)
             }
             SnackbarHost(annonces, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 72.dp))
         }

@@ -29,6 +29,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Bookmarks
+import androidx.compose.material.icons.automirrored.outlined.ChromeReaderMode
+import androidx.compose.material.icons.outlined.Fingerprint
+import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Computer
 import androidx.compose.material.icons.outlined.Download
@@ -63,6 +66,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -83,26 +87,24 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.mozilla.geckoview.GeckoView
 
-/** Logo d'Uranus : planète et anneau incliné, dessinés au trait. */
+/** Logo d'Uranus (l'icône du moment), sur son fond. */
 @Composable
 fun LogoUranus(taille: Int = 72) {
-    val c1 = MaterialTheme.colorScheme.primary
-    val c2 = MaterialTheme.colorScheme.secondary
-    Canvas(Modifier.size(taille.dp)) {
-        val r = size.minDimension * 0.30f
-        val centre = Offset(size.width / 2, size.height / 2)
-        drawCircle(Brush.linearGradient(listOf(c1, c2), start = Offset(0f, 0f), end = Offset(size.width, size.height)), r, centre)
-        rotate(-62f, pivot = centre) {
-            drawOval(
-                color = c1.copy(alpha = 0.9f),
-                topLeft = Offset(centre.x - r * 1.75f, centre.y - r * 0.42f),
-                size = androidx.compose.ui.geometry.Size(r * 3.5f, r * 0.84f),
-                style = Stroke(width = size.minDimension * 0.035f)
-            )
-        }
+    val icone = remember { com.thousandlabs.uranus.IconeDuMoment.voulue() }
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier.size(taille.dp).clip(RoundedCornerShape((taille * 0.26).dp))
+    ) {
+        androidx.compose.foundation.Image(
+            androidx.compose.ui.res.painterResource(com.thousandlabs.uranus.R.drawable.ic_fond), null,
+            modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop
+        )
+        androidx.compose.foundation.Image(
+            androidx.compose.ui.res.painterResource(icone.dessin), null,
+            modifier = Modifier.size((taille * 1.25).dp)
+        )
     }
 }
-
 
 /** Page d'accueil des nouveaux onglets. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -256,6 +258,9 @@ fun MenuPrincipal(o: Onglet, aller: (Ecran) -> Unit, onFermer: () -> Unit) {
                     onFermer()
                 }
                 LigneAction(Icons.Outlined.FindInPage, "Rechercher dans la page", fleche = false) { Navigateur.recherchePage = true; onFermer() }
+                LigneAction(Icons.AutoMirrored.Outlined.ChromeReaderMode, "Mode lecture", "L'article seul, sans publicité ni distraction", fleche = false) {
+                    Navigateur.lecture(o); onFermer()
+                }
                 LigneAction(
                     Icons.Outlined.Translate,
                     if (o.traduit) "Afficher la page d'origine" else "Traduire en français",
@@ -342,6 +347,24 @@ fun PanneauBouclier(o: Onglet, onFermer: () -> Unit) {
                     )
                 }
             }
+            if (!o.accueil && o.url.startsWith("http")) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp)) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Protection sur ce site", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                        Text(
+                            if (o.protectionCoupee) "Coupée : les pisteurs de ce site ne sont plus bloqués par Uranus."
+                            else "Active. À couper seulement si le site ne fonctionne pas.",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    androidx.compose.material3.Switch(
+                        checked = !o.protectionCoupee,
+                        onCheckedChange = { Navigateur.basculerProtectionSite(o) },
+                        enabled = o.permissionPistage != null
+                    )
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(vertical = 6.dp))
+            }
             if (!o.accueil) {
                 Etat(
                     if (o.securise) Icons.Outlined.Lock else Icons.Outlined.NoEncryption,
@@ -365,8 +388,13 @@ fun PanneauBouclier(o: Onglet, onFermer: () -> Unit) {
                 Etat(Icons.Outlined.Lock, "DNS chiffré : ${r.dns.nom}", "Votre opérateur ne voit plus les sites que vous visitez.", true)
             }
             Spacer(Modifier.height(8.dp))
+            if (r.modeTor) {
+                LigneAction(Icons.Outlined.Hub, "Nouvelle identité Tor", "Nouvelle adresse IP, cookies et cache effacés", fleche = false) {
+                    onFermer(); Navigateur.nouvelleIdentite()
+                }
+            }
             Extensions.liste.firstOrNull { it.id == Extensions.ID_UBLOCK && it.metaData.enabled }?.let { e ->
-                LigneAction(Icons.Outlined.Settings, "Ouvrir uBlock Origin pour ce site", "Désactiver le blocage ici, filtres, éléments à masquer") {
+                LigneAction(Icons.Outlined.Settings, "Ouvrir uBlock Origin pour ce site", "Couper le bloqueur de pubs ici (bouton d'alimentation), masquer un élément") {
                     onFermer(); Navigateur.ouvrirPanneauExtension(e, o)
                 }
             }

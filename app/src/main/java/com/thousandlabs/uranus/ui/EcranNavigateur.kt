@@ -66,7 +66,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -171,13 +173,29 @@ private fun VuePage(o: Onglet) {
     AndroidView(
         modifier = Modifier.fillMaxSize(),
         factory = { ctx ->
-            GeckoView(ctx).apply {
+            val gecko = GeckoView(ctx).apply {
                 layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 setAutofillEnabled(true)
-                VueGecko.vue = this
+            }
+            VueGecko.vue = gecko
+            // Tirer vers le bas, en haut de la page, pour recharger.
+            androidx.swiperefreshlayout.widget.SwipeRefreshLayout(ctx).apply {
+                layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                addView(gecko)
+                setColorSchemeColors(0xFF5ED9D6.toInt())
+                setProgressBackgroundColorSchemeColor(0xFF12293B.toInt())
+                setOnChildScrollUpCallback { _, _ ->
+                    val c = Navigateur.courant
+                    !Navigateur.reglages.tirerPourRecharger || c == null || c.accueil || c.dernierDefilement > 0 || Navigateur.pleinEcran
+                }
+                setOnRefreshListener {
+                    Navigateur.courant?.session?.reload()
+                    postDelayed({ isRefreshing = false }, 700)
+                }
             }
         },
-        update = { v ->
+        update = {
+            val v = VueGecko.vue ?: return@AndroidView
             if (v.session !== o.session) {
                 v.releaseSession()
                 v.setSession(o.session)
@@ -221,6 +239,17 @@ private fun BarreNavigation(
                             RoundedCornerShape(14.dp)
                         )
                         .clickable(onClick = onAdresse)
+                        .pointerInput(o.id) {
+                            // Glisser sur la barre : onglet suivant ou précédent.
+                            var total = 0f
+                            detectHorizontalDragGestures(
+                                onDragStart = { total = 0f },
+                                onDragEnd = {
+                                    if (Navigateur.reglages.gestesBarre && kotlin.math.abs(total) > 120f) Navigateur.ongletVoisin(if (total < 0) 1 else -1)
+                                },
+                                onHorizontalDrag = { _, d -> total += d }
+                            )
+                        }
                         .padding(start = 4.dp, end = 12.dp)
                 ) {
                     IconButton(onClick = onBouclier, modifier = Modifier.size(40.dp)) {

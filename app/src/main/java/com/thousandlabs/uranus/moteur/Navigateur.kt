@@ -51,6 +51,12 @@ class Onglet(val id: Long, val prive: Boolean, val session: GeckoSession, val po
     var dernierDefilement = 0
     /** Adresse demandée dont le chargement n'a pas encore commencé (évite l'accueil fantôme). */
     var urlDemandee: String? = null
+    /** Groupe d'onglets choisi par l'utilisateur (vide : aucun). */
+    var groupe by mutableStateOf("")
+    /** Autorisation « pistage » du site affiché : sert à couper la protection sur ce site. */
+    var permissionPistage by mutableStateOf<GeckoSession.PermissionDelegate.ContentPermission?>(null)
+    val protectionCoupee: Boolean
+        get() = permissionPistage?.value == GeckoSession.PermissionDelegate.ContentPermission.VALUE_ALLOW
     val accueil: Boolean get() = url.isEmpty() || url == "about:blank"
 }
 
@@ -104,6 +110,7 @@ object Navigateur {
 
     fun nouvelOnglet(url: String?, prive: Boolean, activer: Boolean = true, apres: Onglet? = null): Onglet {
         val o = Onglet(compteur++, prive, creerSession(prive))
+        if (apres != null && apres.prive == prive) o.groupe = apres.groupe
         brancher(o)
         o.session.open(runtime)
         val position = apres?.let { onglets.indexOf(it) + 1 }?.takeIf { it > 0 } ?: onglets.size
@@ -141,6 +148,15 @@ object Navigateur {
 
     fun fermerTout(prives: Boolean) {
         onglets.filter { it.prive == prives }.forEach { fermer(it) }
+    }
+
+    /** Passe à l'onglet voisin (geste sur la barre d'adresse). */
+    fun ongletVoisin(sens: Int) {
+        val o = courant ?: return
+        val liste = onglets.filter { it.prive == o.prive && !it.popup }
+        val i = liste.indexOf(o)
+        if (i < 0 || liste.size < 2) return
+        selectionner(liste[(i + sens + liste.size) % liste.size])
     }
 
     fun fermerAutres(garder: Onglet) {
@@ -190,6 +206,33 @@ object Navigateur {
         o.session.reload()
     }
 
+    /** Coupe ou rétablit la protection contre le pistage sur le site affiché. */
+    fun basculerProtectionSite(o: Onglet) {
+        val p = o.permissionPistage ?: run { annonce = "Réglage indisponible sur cette page."; return }
+        val coupee = o.protectionCoupee
+        val valeur = if (coupee) GeckoSession.PermissionDelegate.ContentPermission.VALUE_DENY else GeckoSession.PermissionDelegate.ContentPermission.VALUE_ALLOW
+        if (o.prive) runtime.storageController.setPrivateBrowsingPermanentPermission(p, valeur)
+        else runtime.storageController.setPermission(p, valeur)
+        annonce = if (coupee) "Protection rétablie sur ${android.net.Uri.parse(o.url).host}" else "Protection coupée sur ${android.net.Uri.parse(o.url).host}"
+        o.session.reload()
+    }
+
+    /** Mode lecture : l'article seul, sans publicité (extension interne, tout reste sur le téléphone). */
+    fun lecture(o: Onglet) {
+        if (!o.url.startsWith("http")) return
+        val base = o.url.substringBefore('#')
+        o.session.loadUri("$base#uranus-lecture")
+    }
+
+    /** Mode Tor : nouvelle adresse IP, cookies et cache effacés, pages rechargées. */
+    fun nouvelleIdentite() {
+        Tor.nouvelleIdentite()
+        effacerDonnees(historique = false, cookies = true, cache = true) {
+            onglets.filter { !it.accueil }.forEach { it.session.reload() }
+            annonce = "Nouvelle identité : nouvelle adresse IP, cookies effacés."
+        }
+    }
+
     fun traduire(o: Onglet, versLangue: String = "fr") {
         val source = o.langue ?: "en"
         if (o.traduit) {
@@ -222,6 +265,7 @@ object Navigateur {
                 // La page vierge interne qui précède un chargement ne doit pas afficher l'accueil.
                 if (adresse == "about:blank" && o.urlDemandee != null) return
                 if (adresse != "about:blank") o.urlDemandee = null
+                o.permissionPistage = perms.firstOrNull { it.permission == GeckoSession.PermissionDelegate.PERMISSION_TRACKING }
                 o.url = adresse
                 o.traduit = false
                 o.bloques = 0
@@ -248,6 +292,7 @@ object Navigateur {
 
             override fun onNewSession(session: GeckoSession, uri: String): GeckoResult<GeckoSession>? {
                 val nouveau = Onglet(compteur++, o.prive, creerSession(o.prive))
+                nouveau.groupe = o.groupe
                 brancher(nouveau)
                 nouveau.url = uri
                 nouveau.urlDemandee = uri
@@ -501,10 +546,10 @@ object Navigateur {
         val adresse = uri.replace("&", "&amp;").replace("<", "&lt;").replace("\"", "&quot;")
         val html = """<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>$titre</title><style>
-body{margin:0;font-family:system-ui,sans-serif;background:#0A0F1E;color:#E6ECFF;display:flex;min-height:100vh;align-items:center;justify-content:center}
-main{max-width:520px;padding:32px}svg{width:56px;height:56px;stroke:#7FD4FF}h1{font-size:22px;margin:18px 0 8px}
-p{color:#A9B4D6;line-height:1.5}code{display:block;margin-top:16px;color:#6F7BA3;word-break:break-all;font-size:13px}
-a{display:inline-block;margin-top:24px;padding:12px 22px;border-radius:10px;background:#1C2A55;color:#E6ECFF;text-decoration:none}
+body{margin:0;font-family:system-ui,sans-serif;background:#061322;color:#E3F1F4;display:flex;min-height:100vh;align-items:center;justify-content:center}
+main{max-width:520px;padding:32px}svg{width:56px;height:56px;stroke:#5ED9D6}h1{font-size:22px;margin:18px 0 8px}
+p{color:#9DB7C2;line-height:1.5}code{display:block;margin-top:16px;color:#5F7D8A;word-break:break-all;font-size:13px}
+a{display:inline-block;margin-top:24px;padding:12px 22px;border-radius:10px;background:#0E4A5E;color:#E3F1F4;text-decoration:none}
 </style></head><body><main>
 <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
 <h1>$titre</h1><p>$detail</p><code>$adresse</code><a href="$adresse">Réessayer</a></main></body></html>"""
@@ -521,7 +566,7 @@ a{display:inline-block;margin-top:24px;padding:12px 22px;border-radius:10px;back
         val tableau = JSONArray()
         onglets.filter { !it.prive && !it.popup }.forEach { o ->
             tableau.put(JSONObject().apply {
-                put("url", o.url); put("titre", o.titre); put("etat", o.etat ?: ""); put("actif", o === courant)
+                put("url", o.url); put("titre", o.titre); put("etat", o.etat ?: ""); put("actif", o === courant); put("groupe", o.groupe)
             })
         }
         runCatching { fichierOnglets().writeText(tableau.toString()) }
@@ -537,6 +582,7 @@ a{display:inline-block;margin-top:24px;padding:12px 22px;border-radius:10px;back
             val o = nouvelOnglet(null, prive = false, activer = false)
             o.url = j.optString("url")
             o.titre = j.optString("titre")
+            o.groupe = j.optString("groupe")
             val etat = j.optString("etat")
             val restaure = etat.isNotEmpty() && runCatching {
                 o.session.restoreState(GeckoSession.SessionState.fromString(etat)!!)

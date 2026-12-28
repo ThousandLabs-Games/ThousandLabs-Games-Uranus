@@ -147,11 +147,19 @@ class MainActivity : FragmentActivity() {
 
     override fun onResume() {
         super.onResume()
+        vivante = true
+        auPremierPlan = true
+        arrierePlanDepuis = 0L
         Navigateur.courant?.session?.setActive(true)
     }
 
     override fun onStop() {
         super.onStop()
+        auPremierPlan = false
+        if (!isChangingConfigurations) {
+            arrierePlanDepuis = System.currentTimeMillis()
+            if (IconeDuMoment.aChanger(this)) runCatching { IconeDuMoment.programmerBientot(applicationContext) }
+        }
         val r = Navigateur.reglages
         Navigateur.sauvegarder()
         val lecture = Navigateur.courant?.lectureEnCours == true && r.lectureArrierePlan
@@ -162,6 +170,8 @@ class MainActivity : FragmentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        if (!isChangingConfigurations) vivante = false
+        if (isFinishing && !isChangingConfigurations) runCatching { IconeDuMoment.appliquer(applicationContext) }
         if (isFinishing && !isChangingConfigurations) {
             // Les onglets privés disparaissent avec l'application.
             Navigateur.onglets.filter { it.prive }.forEach { Navigateur.fermer(it) }
@@ -170,6 +180,10 @@ class MainActivity : FragmentActivity() {
     }
 
     companion object {
+        /** État de l'écran, pour changer l'icône sans jamais gêner (voir IconeDuMoment). */
+        @Volatile var vivante = false
+        @Volatile var auPremierPlan = false
+        @Volatile var arrierePlanDepuis = 0L
         const val ACTION_ONGLET_PRIVE = "com.thousandlabs.uranus.ONGLET_PRIVE"
         const val ACTION_NOUVEL_ONGLET = "com.thousandlabs.uranus.NOUVEL_ONGLET"
     }
