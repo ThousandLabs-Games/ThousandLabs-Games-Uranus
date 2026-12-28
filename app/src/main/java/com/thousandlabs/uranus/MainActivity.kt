@@ -73,8 +73,16 @@ class MainActivity : FragmentActivity() {
 
         // Captures d'écran bloquées en onglet privé, plein écran des vidéos, demandes d'autorisations Android
         lifecycleScope.launch {
-            snapshotFlow { Navigateur.courant?.prive == true && Navigateur.reglages.bloquerCapturesPrive || verrouille }.collect { secret ->
+            snapshotFlow {
+                (Navigateur.courant?.prive == true || Navigateur.ecranOngletsPrives) && Navigateur.reglages.bloquerCapturesPrive || verrouille
+            }.collect { secret ->
                 if (secret) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            }
+        }
+        // Verrou actif : l'aperçu dans les applications récentes reste masqué.
+        lifecycleScope.launch {
+            snapshotFlow { Navigateur.reglages.verrouillage && Navigateur.reglages.codeVerrou.isNotEmpty() }.collect { v ->
+                if (android.os.Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!v)
             }
         }
         lifecycleScope.launch {
@@ -134,10 +142,10 @@ class MainActivity : FragmentActivity() {
             }
             Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)?.let { texte ->
                 val lien = Regex("https?://\\S+").find(texte)?.value
-                Navigateur.nouvelOnglet(lien ?: Navigateur.resoudre(texte), prive = false)
+                Navigateur.nouvelOnglet(lien ?: Navigateur.resoudreExterne(texte), prive = false)
             }
             Intent.ACTION_WEB_SEARCH, Intent.ACTION_SEARCH -> intent.getStringExtra("query")?.let { q ->
-                Navigateur.nouvelOnglet(Navigateur.resoudre(q), prive = false)
+                Navigateur.nouvelOnglet(Navigateur.resoudreExterne(q), prive = false)
             }
             ACTION_ONGLET_PRIVE -> Navigateur.nouvelOnglet(null, prive = true)
             ACTION_NOUVEL_ONGLET -> Navigateur.nouvelOnglet(null, prive = false)
@@ -165,6 +173,8 @@ class MainActivity : FragmentActivity() {
         val lecture = Navigateur.courant?.lectureEnCours == true && r.lectureArrierePlan
         if (!lecture) Navigateur.courant?.session?.setActive(false)
         if (r.verrouillage && r.codeVerrou.isNotEmpty() && !isChangingConfigurations) verrouille = true
+        if (r.verrouOngletsPrives && !r.verrouillage && r.codeVerrou.isNotEmpty() && !isChangingConfigurations &&
+            Navigateur.onglets.any { it.prive }) Navigateur.privesVerrouilles = true
         if (lecture) LectureService.mettreAJour(this)
     }
 

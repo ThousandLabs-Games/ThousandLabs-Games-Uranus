@@ -46,14 +46,14 @@ fun EcranVerrou(titre: String, definition: Boolean = false, onOk: () -> Unit, on
     var saisie by remember { mutableStateOf("") }
     var premier by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
-    var essais by remember { mutableIntStateOf(0) }
-    var attente by remember { mutableIntStateOf(0) }
     val r = Navigateur.reglages
+    var essais by remember { mutableIntStateOf(r.essaisCode) }
+    var attente by remember { mutableIntStateOf(((r.bloqueJusqua - System.currentTimeMillis()) / 1000).toInt().coerceIn(0, 3600)) }
 
     fun empreinte() {
         val a = Biometrie.activite(context) ?: return
         if (!definition && Biometrie.disponible(context)) {
-            Biometrie.demander(a, "Uranus", titre, onSucces = onOk)
+            Biometrie.demander(a, "Uranus", titre, onSucces = { r.essaisCode = 0; r.bloqueJusqua = 0L; onOk() })
         }
     }
     LaunchedEffect(Unit) { empreinte() }
@@ -65,12 +65,17 @@ fun EcranVerrou(titre: String, definition: Boolean = false, onOk: () -> Unit, on
             else if (premier == code) { Code.definir(r, code); onOk() }
             else { premier = null; saisie = ""; message = "Les deux codes sont différents. Recommencez." }
         } else {
-            if (Code.verifier(r, code)) onOk()
+            if (Code.verifier(r, code)) { r.essaisCode = 0; r.bloqueJusqua = 0L; onOk() }
             else {
                 essais++
+                r.essaisCode = essais
                 saisie = ""
-                if (essais >= 5) { attente = 30 * (essais - 4); message = "Trop d'essais." }
-                else message = "Code incorrect"
+                if (essais >= 5) {
+                    // Attente doublée à chaque nouvel échec (30 s, 1 min, 2 min… jusqu'à 1 h).
+                    attente = (30 shl (essais - 5).coerceAtMost(7)).coerceAtMost(3600)
+                    r.bloqueJusqua = System.currentTimeMillis() + attente * 1000L
+                    message = "Trop d'essais."
+                } else message = "Code incorrect"
             }
         }
     }

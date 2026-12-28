@@ -84,7 +84,21 @@ object Extensions {
             override fun onDisabled(extension: WebExtension) { rafraichir(runtime, onPopup) }
         })
         runtime.webExtensionController.ensureBuiltIn(URL_LECTURE, ID_LECTURE).accept({ e ->
-            if (e != null) runtime.webExtensionController.setAllowedInPrivateBrowsing(e, true)
+            if (e != null) {
+                runtime.webExtensionController.setAllowedInPrivateBrowsing(e, true)
+                // Canal privé entre Uranus et le mode lecture : une page ne peut pas le déclencher elle-même.
+                e.setMessageDelegate(object : WebExtension.MessageDelegate {
+                    override fun onConnect(port: WebExtension.Port) {
+                        val session = port.sender.session ?: return
+                        Navigateur.portsLecture[session] = port
+                        port.setDelegate(object : WebExtension.PortDelegate {
+                            override fun onDisconnect(p: WebExtension.Port) {
+                                if (Navigateur.portsLecture[session] === p) Navigateur.portsLecture.remove(session)
+                            }
+                        })
+                    }
+                }, "uranus")
+            }
         }, { })
         rafraichir(runtime, onPopup) { installees ->
             if (reglages.bloqueur && installees.none { it.id == ID_UBLOCK }) installerUblock(runtime, onPopup)

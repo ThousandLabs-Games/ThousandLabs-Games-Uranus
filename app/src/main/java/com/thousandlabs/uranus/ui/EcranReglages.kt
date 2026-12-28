@@ -41,6 +41,7 @@ import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.UnfoldLess
 import androidx.compose.material.icons.outlined.VerticalAlignBottom
+import androidx.compose.material.icons.outlined.ViewWeek
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.ZoomIn
 import androidx.compose.material3.AlertDialog
@@ -73,7 +74,6 @@ fun EcranReglages(onRetour: () -> Unit, aller: (Ecran) -> Unit, onOuvrir: (Strin
     val r = Navigateur.reglages
     val context = LocalContext.current
     var choixMoteur by remember { mutableStateOf(false) }
-    var choixTheme by remember { mutableStateOf(false) }
     var effacer by remember { mutableStateOf(false) }
     fun appliquer() = Moteur.appliquer(r)
 
@@ -100,13 +100,18 @@ fun EcranReglages(onRetour: () -> Unit, aller: (Ecran) -> Unit, onOuvrir: (Strin
             if (r.codeVerrou.isNotEmpty()) LigneAction(Icons.Outlined.Lock, "Changer le code", null) { onCode() }
 
             TitreSection("Apparence et confort")
-            LigneAction(Icons.Outlined.Palette, "Thème", r.theme.nom) { choixTheme = true }
+            LigneAction(Icons.Outlined.Palette, "Thème", when (r.theme) {
+                Theme.SOMBRE -> r.paletteSombre
+                Theme.CLAIR -> r.paletteClaire
+                Theme.SYSTEME -> "Comme le téléphone : ${r.paletteClaire} le jour, ${r.paletteSombre} la nuit"
+            }) { aller(Ecran.THEMES) }
             LigneAction(Icons.Outlined.Apps, "Icône de l'application",
                 if (com.thousandlabs.uranus.IconeDuMoment.fixe < 0) "Selon l'heure, plage par plage" else "Toujours : " + com.thousandlabs.uranus.IconeDuMoment.voulue().nom) { aller(Ecran.ICONE) }
             LigneInterrupteur(Icons.Outlined.DarkMode, "Mode sombre sur tous les sites", "Assombrit aussi les sites qui n'ont pas de version sombre (Dark Reader)", r.pagesSombres) {
                 r.pagesSombres = it
                 com.thousandlabs.uranus.moteur.Extensions.modeSombreForce(Navigateur.runtime, it, Navigateur::ouvrirPopup)
             }
+            LigneInterrupteur(Icons.Outlined.ViewWeek, "Barre d'outils en bas", "Précédent, accueil, nouvel onglet, onglets et menu toujours à portée de pouce, comme sur Brave", r.barreOutils) { r.barreOutils = it }
             LigneInterrupteur(Icons.Outlined.VerticalAlignBottom, "Barre d'adresse en bas", "Plus facile à atteindre d'une main", r.barreEnBas) { r.barreEnBas = it }
             LigneInterrupteur(Icons.Outlined.UnfoldLess, "Masquer la barre en faisant défiler", null, r.masquerBarreAuDefilement) { r.masquerBarreAuDefilement = it }
             LigneInterrupteur(Icons.Outlined.Refresh, "Tirer vers le bas pour recharger", "En haut de la page", r.tirerPourRecharger) { r.tirerPourRecharger = it }
@@ -161,24 +166,6 @@ fun EcranReglages(onRetour: () -> Unit, aller: (Ecran) -> Unit, onOuvrir: (Strin
                 }
             },
             confirmButton = { TextButton(onClick = { choixMoteur = false }) { Text("Fermer") } }
-        )
-    }
-    if (choixTheme) {
-        AlertDialog(
-            onDismissRequest = { choixTheme = false },
-            title = { Text("Thème") },
-            text = {
-                Column {
-                    Theme.entries.forEach { t ->
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable { r.theme = t; appliquer(); choixTheme = false }.padding(vertical = 6.dp)) {
-                            RadioButton(selected = r.theme == t, onClick = null)
-                            Spacer(Modifier.width(12.dp))
-                            Text(t.nom)
-                        }
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { choixTheme = false }) { Text("Fermer") } }
         )
     }
     if (effacer) {

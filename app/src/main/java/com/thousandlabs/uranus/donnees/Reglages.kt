@@ -114,6 +114,16 @@ class Reglages(context: Context) {
         get() = runCatching { Theme.valueOf(_theme.value) }.getOrDefault(Theme.SOMBRE)
         set(v) { _theme.value = v.name; put("theme", v.name) }
 
+    /** Palettes choisies pour le mode sombre et le mode clair (nom de la palette). */
+    private val _paletteSombre = s("palette_sombre", "Uranus")
+    var paletteSombre: String get() = _paletteSombre.value; set(v) { _paletteSombre.value = v; put("palette_sombre", v) }
+    private val _paletteClaire = s("palette_claire", "Uranus clair")
+    var paletteClaire: String get() = _paletteClaire.value; set(v) { _paletteClaire.value = v; put("palette_claire", v) }
+
+    /** Barre d'outils en bas de l'écran (précédent, accueil, nouvel onglet, onglets, menu), comme sur Brave. */
+    private val _barreOutils = b("barre_outils", true)
+    var barreOutils: Boolean get() = _barreOutils.value; set(v) { _barreOutils.value = v; put("barre_outils", v) }
+
     private val _pagesSombres = b("pages_sombres", false)
     var pagesSombres: Boolean get() = _pagesSombres.value; set(v) { _pagesSombres.value = v; put("pages_sombres", v) }
 
@@ -165,6 +175,15 @@ class Reglages(context: Context) {
     var codeVerrou: String
         get() = p.getString("code_verrou", "") ?: ""
         set(v) = put("code_verrou", v)
+
+    /** Essais de code ratés, et verrouillage temporaire (conservés même si l'appli est relancée). */
+    var essaisCode: Int
+        get() = p.getInt("essais_code", 0)
+        set(v) = put("essais_code", v)
+
+    var bloqueJusqua: Long
+        get() = p.getLong("bloque_jusqua", 0L)
+        set(v) = put("bloque_jusqua", v)
 
     var pisteursBloques: Long
         get() = p.getLong("total_bloques", 0L)

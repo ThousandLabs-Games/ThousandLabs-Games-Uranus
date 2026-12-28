@@ -117,7 +117,12 @@ fun Accueil(aller: (Ecran) -> Unit, onRecherche: () -> Unit) {
         frequents = withContext(Dispatchers.IO) { Navigateur.base.sitesFrequents(8) }
         favoris = withContext(Dispatchers.IO) { Navigateur.base.favoris().take(8) }
     }
-    Surface(color = if (o.prive) Color(0xFF120B2E) else MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+    val fondAccueil = if (o.prive) Brush.verticalGradient(listOf(Color(0xFF241552), Color(0xFF120B2E)))
+        else Brush.verticalGradient(listOf(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f), MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.background))
+    Surface(
+        color = Color.Transparent, contentColor = if (o.prive) Color.White else MaterialTheme.colorScheme.onBackground,
+        modifier = Modifier.fillMaxSize().background(if (o.prive) Color(0xFF120B2E) else MaterialTheme.colorScheme.background).background(fondAccueil)
+    ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)
@@ -155,7 +160,8 @@ fun Accueil(aller: (Ecran) -> Unit, onRecherche: () -> Unit) {
                 Spacer(Modifier.width(12.dp))
                 Text("Rechercher avec ${Navigateur.reglages.moteur.nom}", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (!o.prive && frequents.isNotEmpty()) {
+            val raccourcis = if (frequents.isNotEmpty()) frequents.map { it.url to it.titre } else RACCOURCIS_DE_DEPART
+            if (!o.prive) {
                 Spacer(Modifier.height(28.dp))
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
@@ -163,7 +169,7 @@ fun Accueil(aller: (Ecran) -> Unit, onRecherche: () -> Unit) {
                     maxItemsInEachRow = 4,
                     modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth()
                 ) {
-                    frequents.forEach { v -> Raccourci(v.url, v.titre) { Navigateur.charger(o, v.url) } }
+                    raccourcis.forEach { (url, titre) -> Raccourci(url, titre) { Navigateur.charger(o, url) } }
                 }
             }
             if (!o.prive && favoris.isNotEmpty()) {
@@ -181,19 +187,24 @@ fun Accueil(aller: (Ecran) -> Unit, onRecherche: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(28.dp))
+            val n = Navigateur.reglages.pisteursBloques
             Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = if (o.prive) 0.35f else 0.9f),
                 modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().clickable { aller(Ecran.PROTECTION) }
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(16.dp)) {
-                    Icon(Icons.Outlined.Shield, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
-                    Spacer(Modifier.width(14.dp))
-                    Column {
-                        Text(
-                            "%,d".format(Navigateur.reglages.pisteursBloques).replace(',', ' ') + " pisteurs bloqués",
-                            fontWeight = FontWeight.SemiBold
-                        )
+                Column(Modifier.padding(16.dp)) {
+                    Row(Modifier.fillMaxWidth()) {
+                        Statistique(nombre(n.toLong()), "Pisteurs et pubs bloqués", Modifier.weight(1f))
+                        Statistique(octets(n * 40_000L), "Données économisées", Modifier.weight(1f))
+                        Statistique(duree(n * 50L), "Temps gagné", Modifier.weight(1f))
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                    Spacer(Modifier.height(10.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.Shield, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
                         Text(
                             if (Navigateur.reglages.modeTor) "Mode Tor : " + when (com.thousandlabs.uranus.moteur.Tor.etat.value) {
                                 com.thousandlabs.uranus.moteur.Tor.Etat.CONNECTE -> "connecté, adresse IP masquée"
@@ -207,6 +218,40 @@ fun Accueil(aller: (Ecran) -> Unit, onRecherche: () -> Unit) {
             }
             Spacer(Modifier.height(40.dp))
         }
+    }
+}
+
+/** Raccourcis proposés tant qu'aucun site n'a été visité. */
+private val RACCOURCIS_DE_DEPART = listOf(
+    "https://www.youtube.com/" to "YouTube",
+    "https://fr.wikipedia.org/" to "Wikipédia",
+    "https://github.com/" to "GitHub",
+    "https://web.whatsapp.com/" to "WhatsApp"
+)
+
+private fun nombre(n: Long) = "%,d".format(n).replace(',', ' ')
+
+/** Estimation façon Brave : environ 40 Ko et 50 ms épargnés par élément bloqué. */
+private fun octets(o: Long): String = when {
+    o >= 1_000_000_000L -> "%.1f Go".format(o / 1e9)
+    o >= 1_000_000L -> "%.1f Mo".format(o / 1e6)
+    else -> "${o / 1000} Ko"
+}
+
+private fun duree(ms: Long): String {
+    val s = ms / 1000
+    return when {
+        s >= 3600 -> "${s / 3600} h ${(s % 3600) / 60} min"
+        s >= 60 -> "${s / 60} min"
+        else -> "$s s"
+    }
+}
+
+@Composable
+private fun Statistique(valeur: String, libelle: String, modifier: Modifier) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
+        Text(valeur, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary, maxLines = 1)
+        Text(libelle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 2)
     }
 }
 
@@ -237,9 +282,8 @@ fun MenuPrincipal(o: Onglet, aller: (Ecran) -> Unit, onFermer: () -> Unit) {
             RangeeNavigation(o, onFermer)
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             FlowRow(
-                horizontalArrangement = Arrangement.SpaceEvenly,
                 maxItemsInEachRow = 4,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 10.dp)
             ) {
                 Tuile(Icons.Outlined.Add, "Nouvel onglet") { Navigateur.nouvelOnglet(null, prive = false); onFermer() }
                 Tuile(Icons.Outlined.VisibilityOff, "Onglet privé") { Navigateur.nouvelOnglet(null, prive = true); onFermer() }
@@ -292,18 +336,22 @@ fun MenuPrincipal(o: Onglet, aller: (Ecran) -> Unit, onFermer: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Tuile(icone: androidx.compose.ui.graphics.vector.ImageVector, texte: String, onClic: () -> Unit) {
+private fun androidx.compose.foundation.layout.FlowRowScope.Tuile(icone: androidx.compose.ui.graphics.vector.ImageVector, texte: String, onClic: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.width(86.dp).clickable(onClick = onClic).padding(vertical = 10.dp)
+        modifier = Modifier.weight(1f).clickable(onClick = onClic).padding(vertical = 10.dp)
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier.size(46.dp).background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(14.dp))
         ) { Icon(icone, null, tint = MaterialTheme.colorScheme.primary) }
         Spacer(Modifier.height(6.dp))
-        Text(texte, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, maxLines = 2)
+        Text(
+            texte, style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp), textAlign = TextAlign.Center,
+            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis
+        )
     }
 }
 

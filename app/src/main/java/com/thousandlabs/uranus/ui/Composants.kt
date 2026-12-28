@@ -6,7 +6,6 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -34,8 +33,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,69 +42,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.thousandlabs.uranus.donnees.Theme
 
 const val URL_DEPOT = "https://github.com/ThousandLabs-Games/ThousandLabs-Games-Uranus"
 const val URL_SITE = "https://thousandlabs-games.github.io"
 
-private val Sombre = darkColorScheme(
-    primary = Color(0xFF5ED9D6),
-    onPrimary = Color(0xFF00302F),
-    primaryContainer = Color(0xFF0E4A5E),
-    onPrimaryContainer = Color(0xFFBFF7F0),
-    secondary = Color(0xFFFFE9A8),
-    onSecondary = Color(0xFF3A2E00),
-    secondaryContainer = Color(0xFF4A3F1C),
-    onSecondaryContainer = Color(0xFFFFF1C9),
-    tertiary = Color(0xFF7FF0E0),
-    background = Color(0xFF061322),
-    onBackground = Color(0xFFE3F1F4),
-    surface = Color(0xFF061322),
-    onSurface = Color(0xFFE3F1F4),
-    surfaceVariant = Color(0xFF15303F),
-    onSurfaceVariant = Color(0xFF9DB7C2),
-    surfaceContainerLowest = Color(0xFF040C17),
-    surfaceContainerLow = Color(0xFF0A1B2B),
-    surfaceContainer = Color(0xFF0D2233),
-    surfaceContainerHigh = Color(0xFF12293B),
-    surfaceContainerHighest = Color(0xFF183245),
-    outline = Color(0xFF3B5A6A),
-    outlineVariant = Color(0xFF203B4B),
-    error = Color(0xFFFF8A80)
-)
-
-private val Clair = lightColorScheme(
-    primary = Color(0xFF00696B),
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFB8F1EE),
-    onPrimaryContainer = Color(0xFF002020),
-    secondary = Color(0xFF7A5C00),
-    secondaryContainer = Color(0xFFFFE9A8),
-    tertiary = Color(0xFF1E7FA6),
-    background = Color(0xFFF4FAFA),
-    surface = Color(0xFFF4FAFA),
-    surfaceVariant = Color(0xFFDAE5E7),
-    onSurfaceVariant = Color(0xFF3F4949),
-    surfaceContainerLow = Color(0xFFEEF5F5),
-    surfaceContainer = Color(0xFFE8F0F0),
-    surfaceContainerHigh = Color(0xFFE2EBEB),
-    surfaceContainerHighest = Color(0xFFDCE5E5),
-    outline = Color(0xFF6F7979)
-)
-
 /** Couleurs des onglets privés : violet profond, pour ne jamais les confondre. */
 val VioletPrive = Color(0xFF2A1B5E)
 val VioletPriveClair = Color(0xFFB9A6FF)
-
-@Composable
-fun ThemeUranus(theme: Theme, contenu: @Composable () -> Unit) {
-    val sombre = when (theme) {
-        Theme.SOMBRE -> true
-        Theme.CLAIR -> false
-        Theme.SYSTEME -> isSystemInDarkTheme()
-    }
-    MaterialTheme(colorScheme = if (sombre) Sombre else Clair, content = contenu)
-}
 
 fun ouvrirLien(context: Context, url: String) {
     try {

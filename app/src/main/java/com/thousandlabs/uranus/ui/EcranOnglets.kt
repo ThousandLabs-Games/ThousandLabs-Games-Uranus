@@ -74,6 +74,10 @@ fun EcranOnglets(onRetour: () -> Unit, onVerrouPrive: (() -> Unit) -> Unit) {
     var groupeChoisi by remember { mutableStateOf<String?>(null) }
     var aRanger by remember { mutableStateOf<Onglet?>(null) }
     val tous = Navigateur.onglets.filter { it.prive == prives && !it.popup }
+    androidx.compose.runtime.DisposableEffect(prives) {
+        Navigateur.ecranOngletsPrives = prives
+        onDispose { Navigateur.ecranOngletsPrives = false }
+    }
     val groupes = tous.map { it.groupe }.filter { it.isNotBlank() }.distinct().sorted()
     val liste = tous.filter { o ->
         (groupeChoisi == null || o.groupe == groupeChoisi) &&

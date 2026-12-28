@@ -6,6 +6,7 @@ Navigateur privé et sécurisé de **Thousand Labs Games**, pour Android et pour
 - **uBlock Origin** intégré, protection stricte contre le pistage, résistance à l'empreinte numérique.
 - **DNS chiffré** et **HTTPS uniquement** par défaut.
 - **DuckDuckGo** comme moteur de recherche par défaut.
+- Interface inspirée de Brave (barre d'outils en bas, page d'accueil avec compteurs) et **douze thèmes** sombres et clairs.
 - Aucune publicité, aucune télémétrie, aucun serveur Thousand Labs : tout reste sur l'appareil.
 
 ## Télécharger

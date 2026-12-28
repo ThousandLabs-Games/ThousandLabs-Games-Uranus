@@ -4,6 +4,7 @@
   "version": "1.0",
   "description": "Affiche l'article seul, sans publicité ni distraction.",
   "browser_specific_settings": { "gecko": { "id": "lecture@uranus.thousandlabs" } },
+  "permissions": ["nativeMessaging", "nativeMessagingFromContent", "geckoViewAddons", "storage"],
   "content_scripts": [
     {
       "matches": ["http://*/*", "https://*/*"],

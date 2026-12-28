@@ -18,6 +18,8 @@ import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.ViewWeek
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Lock
@@ -75,7 +77,11 @@ private val rubriques = listOf(
     Rubrique(Icons.Outlined.Folder, "Groupes et recherche d'onglets",
         "Appuyez longuement sur un onglet pour le ranger dans un groupe (Cours, Projets…). Les groupes apparaissent en haut de la liste des onglets, avec un champ pour retrouver un onglet par son titre ou son adresse."),
     Rubrique(Icons.Outlined.Apps, "Icône qui change avec l'heure",
-        "Uranus a quatre icônes : Emblème ailé le matin, U et impact l'après-midi, Orbite le soir, Bouclier la nuit. Elle change toute seule en arrière-plan. Réglages, Icône de l'application : choisir les heures, ou garder une seule icône.")
+        "Uranus a quatre icônes : Emblème ailé le matin, U et impact l'après-midi, Orbite le soir, Bouclier la nuit. Elle change toute seule en arrière-plan. Réglages, Icône de l'application : choisir les heures, ou garder une seule icône."),
+    Rubrique(Icons.Outlined.Palette, "Thèmes",
+        "Réglages, Thème : choisissez le mode (sombre, clair, ou comme le téléphone), puis une palette sombre et une palette claire parmi douze : Uranus, Abysses (noir pur pour les écrans AMOLED), Braise, Poséidon, Pluton, Or, Forêt, Uranus clair, Lagon, Papier, Aube et Lavande. En mode « Téléphone », Uranus passe tout seul de la palette claire à la sombre."),
+    Rubrique(Icons.Outlined.ViewWeek, "Barre d'outils et page d'accueil",
+        "En bas de l'écran, comme sur Brave : page précédente, accueil, nouvel onglet, liste des onglets et menu. Elle se désactive dans Réglages, Barre d'outils en bas. La page d'accueil affiche vos sites les plus visités, vos favoris et ce qu'Uranus vous a épargné : pisteurs et pubs bloqués, données économisées et temps gagné (estimations).")
 )
 
 @Composable
@@ -109,6 +115,8 @@ private val nouveautes = listOf(
         "Gestes : tirer pour recharger, glisser sur la barre pour changer d'onglet, glisser une carte pour la fermer.",
         "Protection réglable site par site depuis le bouclier.",
         "Quatre icônes qui changent selon l'heure, et une identité visuelle propre à Uranus.",
+        "Douze thèmes au choix, sombres et clairs, avec passage automatique selon le mode du téléphone.",
+        "Barre d'outils en bas comme sur Brave, page d'accueil avec raccourcis et compteurs (pisteurs bloqués, données économisées, temps gagné), aperçu des pages dans la liste des onglets.",
         "Extensions Firefox depuis le catalogue officiel, avec confirmation des autorisations.",
         "Onglets privés violets, verrouillables par code ou empreinte, sans captures d'écran.",
         "Traduction des pages sur le téléphone, lecture en arrière-plan, enregistrement en PDF, version ordinateur, recherche dans la page.",

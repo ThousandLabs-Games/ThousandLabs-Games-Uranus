@@ -202,6 +202,36 @@ fun Dialogues(onFichier: (Invite.Fichier) -> Unit) {
         is Invite.MenuLien -> MenuLien(i) { fini() }
 
         is Invite.Fichier -> LaunchedEffect(i) { onFichier(i) }
+
+        is Invite.Telechargement -> {
+            val context = LocalContext.current
+            val apk = i.nom.endsWith(".apk", true) || i.type == "application/vnd.android.package-archive"
+            val taille = if (i.taille > 0) " (" + android.text.format.Formatter.formatShortFileSize(context, i.taille) + ")" else ""
+            AlertDialog(
+                onDismissRequest = { runCatching { i.flux.close() }; fini() },
+                title = { Text("Télécharger ce fichier ?") },
+                text = {
+                    Column {
+                        Text("« ${i.nom} »$taille", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                        Text("Depuis $site", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (apk) {
+                            Spacer(Modifier.size(8.dp))
+                            Text(
+                                "C'est une application Android. N'installez que les applications venant d'une source de confiance.",
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        com.thousandlabs.uranus.moteur.Telechargements.demarrer(context.applicationContext, i.nom, i.type, i.source, i.taille, i.flux)
+                        fini()
+                    }) { Text("Télécharger") }
+                },
+                dismissButton = { TextButton(onClick = { runCatching { i.flux.close() }; fini() }) { Text("Annuler") } }
+            )
+        }
     }
 }
 

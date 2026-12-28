@@ -37,6 +37,7 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
@@ -71,6 +72,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
@@ -103,8 +105,9 @@ object VueGecko {
                     val l = 360
                     val h = (bmp.height * l / bmp.width.coerceAtLeast(1)).coerceAtMost(720)
                     o.miniature = Bitmap.createScaledBitmap(bmp, l, h.coerceAtLeast(1), true)
+                    if (com.thousandlabs.uranus.BuildConfig.ESSAI) android.util.Log.i("UranusEssai", "Aperçu enregistré : ${o.url}")
                 }
-            }, { })
+            }, { e -> if (com.thousandlabs.uranus.BuildConfig.ESSAI) android.util.Log.i("UranusEssai", "Aperçu impossible : $e") })
         }
     }
 }
@@ -138,12 +141,28 @@ fun EcranNavigateur(aller: (Ecran) -> Unit) {
             BarreNavigation(
                 o = o,
                 enBas = r.barreEnBas,
+                outils = r.barreOutils,
                 onAdresse = { saisie = true },
                 onOnglets = { VueGecko.capturer(o); aller(Ecran.ONGLETS) },
                 onMenu = { menu = true },
                 onBouclier = { bouclier = true }
             )
         }
+    }
+
+    val outils: @Composable () -> Unit = {
+        AnimatedVisibility(
+            visible = r.barreOutils && (Navigateur.barreVisible || o.accueil || o.chargement) && !Navigateur.pleinEcran,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut()
+        ) {
+            BarreOutils(o, onOnglets = { VueGecko.capturer(o); aller(Ecran.ONGLETS) }, onMenu = { menu = true })
+        }
+    }
+
+    // Aperçu de la page pour la liste des onglets, une fois le chargement terminé.
+    LaunchedEffect(o.id, o.chargement, o.url) {
+        if (!o.chargement && !o.accueil) { delay(1200); VueGecko.capturer(o) }
     }
 
     Column(
@@ -160,6 +179,7 @@ fun EcranNavigateur(aller: (Ecran) -> Unit) {
             if (o.accueil) Accueil(aller = aller, onRecherche = { saisie = true })
         }
         if (r.barreEnBas) barre()
+        outils()
     }
 
     if (saisie) Saisie(o, onFermer = { saisie = false })
@@ -170,6 +190,8 @@ fun EcranNavigateur(aller: (Ecran) -> Unit) {
 
 @Composable
 private fun VuePage(o: Onglet) {
+    val accentRafraichir = MaterialTheme.colorScheme.primary.toArgb()
+    val fondRafraichir = MaterialTheme.colorScheme.surfaceContainerHigh.toArgb()
     AndroidView(
         modifier = Modifier.fillMaxSize(),
         factory = { ctx ->
@@ -182,8 +204,8 @@ private fun VuePage(o: Onglet) {
             androidx.swiperefreshlayout.widget.SwipeRefreshLayout(ctx).apply {
                 layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 addView(gecko)
-                setColorSchemeColors(0xFF5ED9D6.toInt())
-                setProgressBackgroundColorSchemeColor(0xFF12293B.toInt())
+                setColorSchemeColors(accentRafraichir)
+                setProgressBackgroundColorSchemeColor(fondRafraichir)
                 setOnChildScrollUpCallback { _, _ ->
                     val c = Navigateur.courant
                     !Navigateur.reglages.tirerPourRecharger || c == null || c.accueil || c.dernierDefilement > 0 || Navigateur.pleinEcran
@@ -214,6 +236,7 @@ private fun VuePage(o: Onglet) {
 private fun BarreNavigation(
     o: Onglet,
     enBas: Boolean,
+    outils: Boolean,
     onAdresse: () -> Unit,
     onOnglets: () -> Unit,
     onMenu: () -> Unit,
@@ -287,7 +310,7 @@ private fun BarreNavigation(
                         Spacer(Modifier.width(6.dp))
                     }
                     Text(
-                        if (o.accueil) "Rechercher ou saisir une adresse" else hote(o.url),
+                        if (o.accueil) (if (outils) "Rechercher ou saisir une adresse" else "Recherche ou adresse") else hote(o.url),
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                         color = if (o.accueil) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                         style = MaterialTheme.typography.bodyLarge,
@@ -302,26 +325,60 @@ private fun BarreNavigation(
                         )
                     }
                 }
-                Spacer(Modifier.width(4.dp))
-                IconButton(onClick = onOnglets) {
-                    val n = Navigateur.onglets.count { it.prive == o.prive && !it.popup }
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .size(24.dp)
-                            .background(Color.Transparent, RoundedCornerShape(6.dp))
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = Color.Transparent,
-                            border = androidx.compose.foundation.BorderStroke(1.6.dp, MaterialTheme.colorScheme.onSurface),
-                            modifier = Modifier.size(22.dp)
-                        ) {}
-                        Text(if (n > 99) ":D" else n.toString(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                    }
+                if (!outils) {
+                    Spacer(Modifier.width(4.dp))
+                    CompteurOnglets(o, onOnglets)
+                    IconButton(onClick = onMenu) { Icon(Icons.Outlined.MoreVert, contentDescription = "Menu") }
                 }
-                IconButton(onClick = onMenu) { Icon(Icons.Outlined.MoreVert, contentDescription = "Menu") }
             }
+        }
+    }
+}
+
+/** Compteur d'onglets : un carré arrondi avec le nombre d'onglets ouverts. */
+@Composable
+private fun CompteurOnglets(o: Onglet, onOnglets: () -> Unit) {
+    IconButton(onClick = onOnglets) {
+        val n = Navigateur.onglets.count { it.prive == o.prive && !it.popup }
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(24.dp)) {
+            Surface(
+                shape = RoundedCornerShape(6.dp),
+                color = Color.Transparent,
+                border = androidx.compose.foundation.BorderStroke(1.6.dp, MaterialTheme.colorScheme.onSurface),
+                modifier = Modifier.size(22.dp)
+            ) {}
+            Text(if (n > 99) ":D" else n.toString(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+/** Barre d'outils du bas, comme sur Brave : précédent, accueil, nouvel onglet, onglets, menu. */
+@Composable
+private fun BarreOutils(o: Onglet, onOnglets: () -> Unit, onMenu: () -> Unit) {
+    val fond = if (o.prive) VioletPrive else MaterialTheme.colorScheme.surfaceContainer
+    Surface(color = fond) {
+        Row(
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().height(54.dp)
+        ) {
+            IconButton(onClick = { o.session.goBack() }, enabled = o.peutRetour) {
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Page précédente")
+            }
+            IconButton(onClick = { Navigateur.accueil(o) }, enabled = !o.accueil) {
+                Icon(Icons.Outlined.Home, contentDescription = "Accueil")
+            }
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(44.dp)
+                    .background(if (o.prive) VioletPriveClair else MaterialTheme.colorScheme.primary, RoundedCornerShape(14.dp))
+                    .clickable { Navigateur.nouvelOnglet(null, prive = o.prive) }
+            ) {
+                Icon(Icons.Outlined.Add, contentDescription = "Nouvel onglet", tint = if (o.prive) VioletPrive else MaterialTheme.colorScheme.onPrimary)
+            }
+            CompteurOnglets(o, onOnglets)
+            IconButton(onClick = onMenu) { Icon(Icons.Outlined.MoreVert, contentDescription = "Menu") }
         }
     }
 }
@@ -357,7 +414,10 @@ private fun Saisie(o: Onglet, onFermer: () -> Unit) {
         val modele = r.moteur.suggestions
         distantes = if (r.suggestions && !o.prive && modele != null) withContext(Dispatchers.IO) {
             runCatching {
-                val c = java.net.URL(modele.replace("%s", android.net.Uri.encode(t))).openConnection() as java.net.HttpURLConnection
+                val adresse = java.net.URL(modele.replace("%s", android.net.Uri.encode(t)))
+                // En mode Tor, les suggestions passent elles aussi par Tor (jamais de connexion directe).
+                val c = (if (r.modeTor) adresse.openConnection(java.net.Proxy(java.net.Proxy.Type.SOCKS, java.net.InetSocketAddress("127.0.0.1", com.thousandlabs.uranus.moteur.Tor.PORT)))
+                    else adresse.openConnection()) as java.net.HttpURLConnection
                 c.connectTimeout = 3000; c.readTimeout = 3000
                 c.setRequestProperty("User-Agent", "Mozilla/5.0")
                 val json = c.inputStream.use { String(it.readBytes()) }

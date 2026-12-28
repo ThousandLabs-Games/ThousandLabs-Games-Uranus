@@ -80,6 +80,10 @@ object Navigateur {
     var demandeAndroid by mutableStateOf<Pair<Array<String>, GeckoSession.PermissionDelegate.Callback>?>(null)
     var recherchePage by mutableStateOf(false)
     var annonce by mutableStateOf<String?>(null)
+    /** Onglets privés à déverrouiller de nouveau après un passage en arrière-plan. */
+    var privesVerrouilles by mutableStateOf(false)
+    /** La liste des onglets privés est affichée (captures d'écran bloquées). */
+    var ecranOngletsPrives by mutableStateOf(false)
     private var compteur = 1L
     private var pret = false
 
@@ -137,6 +141,7 @@ object Navigateur {
         val i = onglets.indexOf(o)
         if (i < 0) return
         onglets.removeAt(i)
+        portsLecture.remove(o.session)
         runCatching { o.session.close() }
         if (courant === o) {
             val suivant = onglets.getOrNull(i.coerceAtMost(onglets.size - 1))
@@ -175,6 +180,12 @@ object Navigateur {
         val domaine = Regex("^(localhost|[\\w-]+(\\.[\\w-]+)+|\\d{1,3}(\\.\\d{1,3}){3})(:\\d+)?(/.*)?$")
         if (!t.contains(' ') && domaine.matches(t)) return "https://$t"
         return reglages.urlRecherche(t)
+    }
+
+    /** Texte venu d'une autre application : seule une adresse web est ouverte, le reste est recherché. */
+    fun resoudreExterne(texte: String): String {
+        val r = resoudre(texte)
+        return if (r.startsWith("https://") || r.startsWith("http://")) r else reglages.urlRecherche(texte.trim())
     }
 
     fun ouvrir(texte: String, o: Onglet? = courant) {
@@ -217,11 +228,15 @@ object Navigateur {
         o.session.reload()
     }
 
+    /** Liaison avec l'extension interne du mode lecture, page par page. */
+    val portsLecture = HashMap<GeckoSession, WebExtension.Port>()
+
     /** Mode lecture : l'article seul, sans publicité (extension interne, tout reste sur le téléphone). */
     fun lecture(o: Onglet) {
         if (!o.url.startsWith("http")) return
-        val base = o.url.substringBefore('#')
-        o.session.loadUri("$base#uranus-lecture")
+        val port = portsLecture[o.session]
+        if (port == null) { annonce = "Mode lecture indisponible tant que la page n'est pas chargée."; return }
+        port.postMessage(JSONObject().put("cmd", "lecture"))
     }
 
     /** Mode Tor : nouvelle adresse IP, cookies et cache effacés, pages rechargées. */
@@ -355,7 +370,8 @@ object Navigateur {
                 val corps = response.body ?: return
                 response.setReadTimeoutMillis(120_000)
                 val nom = Telechargements.nomFichier(response.uri, entetes, type)
-                Telechargements.demarrer(app, nom, type, response.uri, taille, corps)
+                // Jamais de téléchargement sans votre accord : une page ne peut pas déposer de fichier seule.
+                invites.add(Invite.Telechargement(o, nom, type, taille, response.uri, corps))
             }
 
             override fun onCloseRequest(session: GeckoSession) { fermer(o) }
@@ -485,13 +501,18 @@ object Navigateur {
             intent.addCategory(Intent.CATEGORY_BROWSABLE)
             intent.component = null
             intent.selector = null
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            // Une page ne choisit ni les autorisations accordées, ni l'accès aux fichiers d'Uranus.
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            intent.clipData = null
+            val schemaDonnee = intent.data?.scheme?.lowercase()
+            if (schemaDonnee == "content" || schemaDonnee == "file") { annonce = "Lien d'application bloqué."; return }
             app.startActivity(intent)
         } catch (_: ActivityNotFoundException) {
             // Lien d'application : repli éventuel vers l'adresse web fournie par la page
             if (uri.startsWith("intent:")) {
                 val repli = Regex("S\\.browser_fallback_url=([^;]+)").find(uri)?.groupValues?.get(1)
-                if (repli != null) courant?.let { charger(it, Uri.decode(repli)) }
+                val adresse = repli?.let { Uri.decode(it) }
+                if (adresse != null && (adresse.startsWith("https://") || adresse.startsWith("http://"))) courant?.let { charger(it, adresse) }
             } else annonce = "Aucune application ne peut ouvrir ce lien."
         } catch (_: Exception) {
             annonce = "Lien d'application non valide."
@@ -543,7 +564,8 @@ object Navigateur {
             WebRequestError.ERROR_UNKNOWN_PROTOCOL -> "Lien non pris en charge" to "Ce type de lien ne peut pas être ouvert dans le navigateur."
             else -> "Page indisponible" to "La page n'a pas pu être chargée (code ${erreur.code})."
         }
-        val adresse = uri.replace("&", "&amp;").replace("<", "&lt;").replace("\"", "&quot;")
+        val adresse = uri.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")
+        val lien = if (uri.startsWith("http://") || uri.startsWith("https://")) adresse else "about:blank"
         val html = """<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>$titre</title><style>
 body{margin:0;font-family:system-ui,sans-serif;background:#061322;color:#E3F1F4;display:flex;min-height:100vh;align-items:center;justify-content:center}
@@ -552,7 +574,7 @@ p{color:#9DB7C2;line-height:1.5}code{display:block;margin-top:16px;color:#5F7D8A
 a{display:inline-block;margin-top:24px;padding:12px 22px;border-radius:10px;background:#0E4A5E;color:#E3F1F4;text-decoration:none}
 </style></head><body><main>
 <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
-<h1>$titre</h1><p>$detail</p><code>$adresse</code><a href="$adresse">Réessayer</a></main></body></html>"""
+<h1>$titre</h1><p>$detail</p><code>$adresse</code><a href="$lien">Réessayer</a></main></body></html>"""
         return "data:text/html;charset=utf-8;base64," + Base64.encodeToString(html.toByteArray(), Base64.NO_WRAP)
     }
 
@@ -618,20 +640,34 @@ a{display:inline-block;margin-top:24px;padding:12px 22px;border-radius:10px;back
 
 /** Fenêtres demandées par les pages : transmises à l'interface sous forme d'[Invite]. */
 private class Fenetres(val o: Onglet) : PromptDelegate {
+    private var compte = 0
+    private var depuis = 0L
+
     private fun <T : Invite> ajouter(creer: (GeckoResult<PromptResponse>) -> T): GeckoResult<PromptResponse> {
         val r = GeckoResult<PromptResponse>()
         Navigateur.invites.add(creer(r))
         return r
     }
 
+    /** Une page qui enchaîne les messages est réduite au silence (anti-harcèlement par alertes). */
+    private fun tropDeMessages(): Boolean {
+        val maintenant = System.currentTimeMillis()
+        if (maintenant - depuis > 20_000) { depuis = maintenant; compte = 0 }
+        compte++
+        return compte > 4
+    }
+
     override fun onAlertPrompt(session: GeckoSession, prompt: PromptDelegate.AlertPrompt): GeckoResult<PromptResponse> =
-        ajouter { Invite.Alerte(o, prompt.title, prompt.message ?: "", prompt, it) }
+        if (tropDeMessages()) GeckoResult.fromValue(prompt.dismiss())
+        else ajouter { Invite.Alerte(o, prompt.title, prompt.message ?: "", prompt, it) }
 
     override fun onButtonPrompt(session: GeckoSession, prompt: PromptDelegate.ButtonPrompt): GeckoResult<PromptResponse> =
-        ajouter { Invite.Confirmation(o, prompt.title, prompt.message ?: "", prompt, it) }
+        if (tropDeMessages()) GeckoResult.fromValue(prompt.confirm(PromptDelegate.ButtonPrompt.Type.NEGATIVE))
+        else ajouter { Invite.Confirmation(o, prompt.title, prompt.message ?: "", prompt, it) }
 
     override fun onTextPrompt(session: GeckoSession, prompt: PromptDelegate.TextPrompt): GeckoResult<PromptResponse> =
-        ajouter { Invite.Saisie(o, prompt.title, prompt.message ?: "", prompt.defaultValue ?: "", prompt, it) }
+        if (tropDeMessages()) GeckoResult.fromValue(prompt.dismiss())
+        else ajouter { Invite.Saisie(o, prompt.title, prompt.message ?: "", prompt.defaultValue ?: "", prompt, it) }
 
     override fun onAuthPrompt(session: GeckoSession, prompt: PromptDelegate.AuthPrompt): GeckoResult<PromptResponse> =
         ajouter { Invite.Identification(o, prompt.title, prompt.message ?: "", prompt, it) }

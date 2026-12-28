@@ -21,6 +21,12 @@ Première version d'Uranus, le navigateur principal de Thousand Labs Games, sur 
 - Protection réglable site par site, « Nouvelle identité » en mode Tor.
 - Quatre icônes qui changent selon l'heure.
 
+**Interface**
+- Douze thèmes au choix (sept sombres, cinq clairs), avec passage automatique selon le mode du téléphone.
+- Barre d'outils en bas comme sur Brave : précédent, accueil, nouvel onglet, onglets, menu.
+- Page d'accueil avec raccourcis et compteurs : pisteurs et pubs bloqués, données économisées, temps gagné.
+- Aperçu des pages dans la liste des onglets.
+
 **Fichiers**
 - `Uranus-1.0.0.apk` : Android (téléphones 64 bits, Android 10 ou plus récent).
 - `Uranus-Setup-1.0.0.exe` : Windows 10 et 11, installation sans droits administrateur.

@@ -1,8 +1,8 @@
-// Mode lecture d'Uranus : s'active quand l'adresse se termine par #uranus-lecture.
-// Tout se passe dans la page, sur le téléphone : rien n'est envoyé ailleurs.
+// Mode lecture d'Uranus : s'active uniquement sur ordre de l'application (canal privé),
+// jamais à la demande d'une page. Tout se passe sur le téléphone : rien n'est envoyé ailleurs.
 (function () {
   "use strict";
-  const MARQUE = "#uranus-lecture";
+  if (window.top !== window) return;
   let original = null;
 
   function echapper(t) {
@@ -17,12 +17,10 @@
     } catch (e) { article = null; }
     if (!article || !article.content) {
       afficherMessage("Cette page ne contient pas d'article lisible en mode lecture.");
-      history.replaceState(null, "", location.href.replace(MARQUE, ""));
       return;
     }
-    original = document.documentElement.innerHTML;
-    let taille = parseInt(localStorage.getItem("uranus-lecture-taille") || "19", 10);
-    if (!(taille >= 14 && taille <= 30)) taille = 19;
+    original = true;
+    let taille = 19;
     const sombre = matchMedia("(prefers-color-scheme: dark)").matches;
     // Le contenu de l'article est déjà nettoyé par Readability (scripts et attributs dangereux retirés).
     document.documentElement.innerHTML =
@@ -64,11 +62,19 @@
     });
     main.append(titre, meta, corps);
     document.body.append(barre, main);
-    const appliquer = () => { main.style.fontSize = taille + "px"; localStorage.setItem("uranus-lecture-taille", String(taille)); };
-    appliquer();
-    moins.onclick = () => { taille = Math.max(14, taille - 1); appliquer(); };
-    plus.onclick = () => { taille = Math.min(30, taille + 1); appliquer(); };
-    fermer.onclick = () => { location.replace(location.href.replace(MARQUE, "")); };
+    // Taille mémorisée dans l'espace privé de l'extension, invisible pour les sites.
+    const appliquer = (enregistrer) => {
+      main.style.fontSize = taille + "px";
+      if (enregistrer) browser.storage.local.set({ taille: taille }).catch(() => {});
+    };
+    appliquer(false);
+    browser.storage.local.get("taille").then((r) => {
+      const t = parseInt(r && r.taille, 10);
+      if (t >= 14 && t <= 30) { taille = t; appliquer(false); }
+    }).catch(() => {});
+    moins.onclick = () => { taille = Math.max(14, taille - 1); appliquer(true); };
+    plus.onclick = () => { taille = Math.min(30, taille + 1); appliquer(true); };
+    fermer.onclick = () => { location.reload(); };
     window.scrollTo(0, 0);
   }
 
@@ -80,10 +86,8 @@
     setTimeout(() => d.remove(), 3500);
   }
 
-  function verifier() {
-    if (location.hash === MARQUE) activer();
-    else if (original !== null) location.reload();
-  }
-  window.addEventListener("hashchange", verifier);
-  verifier();
+  try {
+    const port = browser.runtime.connectNative("uranus");
+    port.onMessage.addListener((m) => { if (m && m.cmd === "lecture") activer(); });
+  } catch (e) { /* hors d'Uranus */ }
 })();

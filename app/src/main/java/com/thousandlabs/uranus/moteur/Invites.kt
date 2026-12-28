@@ -26,5 +26,6 @@ sealed class Invite {
         val videos: Array<MediaSource>?, val audios: Array<MediaSource>?, val rappel: MediaCallback
     ) : Invite()
     class MenuLien(override val onglet: Onglet?, val element: GeckoSession.ContentDelegate.ContextElement) : Invite()
+    class Telechargement(override val onglet: Onglet?, val nom: String, val type: String, val taille: Long, val source: String, val flux: java.io.InputStream) : Invite()
     class Fichier(override val onglet: Onglet?, val prompt: GeckoSession.PromptDelegate.FilePrompt, val r: GeckoResult<PromptResponse>) : Invite()
 }

@@ -25,7 +25,7 @@ import com.thousandlabs.uranus.moteur.Telechargements
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-enum class Ecran { NAVIGATEUR, ONGLETS, FAVORIS, HISTORIQUE, TELECHARGEMENTS, EXTENSIONS, REGLAGES, PROTECTION, GUIDE, NOUVEAUTES, MISES_A_JOUR, ICONE, QUITTER }
+enum class Ecran { NAVIGATEUR, ONGLETS, FAVORIS, HISTORIQUE, TELECHARGEMENTS, EXTENSIONS, REGLAGES, PROTECTION, GUIDE, NOUVEAUTES, MISES_A_JOUR, ICONE, THEMES, QUITTER }
 
 @Composable
 fun Racine(verrouille: Boolean, onDeverrouille: () -> Unit, onQuitter: () -> Unit, onFichier: (Invite.Fichier) -> Unit) {
@@ -68,6 +68,7 @@ fun Racine(verrouille: Boolean, onDeverrouille: () -> Unit, onQuitter: () -> Uni
                 Ecran.NOUVEAUTES -> EcranNouveautes(retour)
                 Ecran.MISES_A_JOUR -> EcranMisesAJour(retour)
                 Ecran.ICONE -> EcranIcone(retour)
+                Ecran.THEMES -> EcranThemes(retour)
             }
             SnackbarHost(annonces, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 72.dp))
         }
@@ -79,6 +80,12 @@ fun Racine(verrouille: Boolean, onDeverrouille: () -> Unit, onQuitter: () -> Uni
             EcranVerrou("Confirmez le code", definition = true, onOk = {
                 definirCode = false; Navigateur.annonce = "Code enregistré"
             }, onAnnuler = { definirCode = false })
+        }
+        if (Navigateur.privesVerrouilles && Navigateur.courant?.prive == true && verrouPrive == null) {
+            EcranVerrou("Onglets privés", onOk = { Navigateur.privesVerrouilles = false }, onAnnuler = {
+                Navigateur.privesVerrouilles = false
+                Navigateur.onglets.lastOrNull { !it.prive }?.let { Navigateur.selectionner(it) } ?: Navigateur.nouvelOnglet(null, prive = false)
+            })
         }
         verrouPrive?.let { suite ->
             EcranVerrou("Onglets privés", onOk = { verrouPrive = null; suite() }, onAnnuler = { verrouPrive = null })
@@ -99,7 +106,8 @@ fun Racine(verrouille: Boolean, onDeverrouille: () -> Unit, onQuitter: () -> Uni
     // Vérification quotidienne des mises à jour
     LaunchedEffect(Unit) {
         val jour = 24L * 3600 * 1000
-        if (r.verifierMisesAJour && System.currentTimeMillis() - r.derniereVerificationMaj > jour) {
+        // En mode Tor, aucune connexion directe : la vérification automatique attend un retour au mode normal.
+        if (r.verifierMisesAJour && !r.modeTor && System.currentTimeMillis() - r.derniereVerificationMaj > jour) {
             r.derniereVerificationMaj = System.currentTimeMillis()
             val v = withContext(Dispatchers.IO) { runCatching { MisesAJour.derniereVersion() }.getOrNull() }
             if (v != null && MisesAJour.plusRecente(v.version, BuildConfig.VERSION_NAME)) {
