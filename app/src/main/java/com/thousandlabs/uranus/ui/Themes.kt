@@ -52,7 +52,7 @@ private fun Color.vers(o: Color, f: Float) = Color(red + (o.red - red) * f, gree
 private fun schema(p: Palette) = (if (p.sombre) darkColorScheme() else lightColorScheme()).copy(
     primary = p.accent, onPrimary = p.surAccent, primaryContainer = p.doux, onPrimaryContainer = p.texte,
     inversePrimary = if (p.sombre) p.accent.vers(Color.Black, 0.45f) else p.accent.vers(Color.White, 0.55f),
-    secondary = p.second, onSecondary = p.fond, secondaryContainer = p.second.vers(p.fond, 0.7f), onSecondaryContainer = p.texte,
+    secondary = p.second, onSecondary = p.fond, secondaryContainer = p.doux, onSecondaryContainer = p.texte,
     tertiary = p.accent.vers(p.texte, 0.35f), onTertiary = p.fond, tertiaryContainer = p.doux, onTertiaryContainer = p.texte,
     background = p.fond, onBackground = p.texte, surface = p.fond, onSurface = p.texte, surfaceTint = p.accent,
     surfaceVariant = p.carte.vers(p.bordure, 0.45f), onSurfaceVariant = p.discret,
