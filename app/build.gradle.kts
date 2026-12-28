@@ -89,7 +89,7 @@ dependencies {
     implementation("androidx.biometric:biometric:1.1.0")
     implementation("androidx.media:media:1.7.0")
     // Réseau Tor intégré (Guardian Project, mêmes binaires qu'Orbot)
-    implementation("info.guardianproject:tor-android:0.4.9.18.2")
+    implementation("info.guardianproject:tor-android:0.4.+")
 
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
