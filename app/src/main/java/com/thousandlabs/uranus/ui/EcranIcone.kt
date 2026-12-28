@@ -278,11 +278,11 @@ fun EcranIcone(onRetour: () -> Unit) {
         AlertDialog(
             onDismissRequest = { confirmer = false },
             title = { Text("Changer l'icône maintenant ?") },
-            text = { Text("Android ferme l'application pendant le changement d'icône. Vos onglets seront rouverts et les téléchargements continuent.") },
+            text = { Text("Android ferme l'application pendant le changement d'icône. Vos onglets seront rouverts (les onglets privés seront fermés).") },
             confirmButton = {
                 Button(onClick = {
                     confirmer = false
-                    com.thousandlabs.uranus.navigateur.Navigateur.enregistrer()
+                    com.thousandlabs.uranus.moteur.Navigateur.sauvegarder()
                     IconeDuMoment.appliquer(contexte.applicationContext)
                     (contexte as? Activity)?.finishAndRemoveTask()
                 }) { Text("Appliquer") }
