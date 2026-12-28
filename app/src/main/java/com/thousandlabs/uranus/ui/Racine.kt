@@ -41,6 +41,7 @@ fun Racine(verrouille: Boolean, onDeverrouille: () -> Unit, onQuitter: () -> Uni
             return@ThemeUranus
         }
 
+        LaunchedEffect(Navigateur.demandeAffichage) { if (Navigateur.demandeAffichage > 0) ecran = Ecran.NAVIGATEUR }
         fun aller(e: Ecran) { if (e == Ecran.QUITTER) onQuitter() else ecran = e }
         fun ouvrir(url: String) {
             val o = Navigateur.courant

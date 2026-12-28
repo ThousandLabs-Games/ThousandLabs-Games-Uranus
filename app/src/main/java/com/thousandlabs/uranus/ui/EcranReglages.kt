@@ -83,22 +83,6 @@ fun EcranReglages(onRetour: () -> Unit, aller: (Ecran) -> Unit, onOuvrir: (Strin
             LigneAction(Icons.Outlined.Search, "Moteur de recherche", r.moteur.nom) { choixMoteur = true }
             LigneInterrupteur(Icons.Outlined.Tune, "Suggestions de recherche", "Propositions pendant la saisie (jamais en onglet privé)", r.suggestions) { r.suggestions = it }
 
-            TitreSection("Protection")
-            LigneAction(Icons.Outlined.Shield, "Protection et vie privée", "Bloqueur, pisteurs, DNS chiffré, empreinte") { aller(Ecran.PROTECTION) }
-
-            TitreSection("Confidentialité")
-            LigneInterrupteur(Icons.Outlined.History, "Garder l'historique", null, r.garderHistorique) { r.garderHistorique = it }
-            LigneInterrupteur(Icons.Outlined.AutoDelete, "Tout effacer en quittant", "Historique, cookies et cache effacés à la fermeture d'Uranus", r.effacerALaSortie) { r.effacerALaSortie = it }
-            LigneAction(Icons.Outlined.DeleteSweep, "Effacer les données de navigation", null) { effacer = true }
-            LigneInterrupteur(Icons.Outlined.Lock, "Verrouiller Uranus", "Code ou empreinte à l'ouverture", r.verrouillage) {
-                if (it && r.codeVerrou.isEmpty()) onCode() else r.verrouillage = it
-            }
-            LigneInterrupteur(Icons.Outlined.VisibilityOff, "Verrouiller les onglets privés", "Code ou empreinte pour les afficher", r.verrouOngletsPrives) {
-                if (it && r.codeVerrou.isEmpty()) onCode() else r.verrouOngletsPrives = it
-            }
-            LigneInterrupteur(Icons.Outlined.PrivacyTip, "Bloquer les captures d'écran en privé", "Les onglets privés n'apparaissent pas non plus dans les applications récentes", r.bloquerCapturesPrive) { r.bloquerCapturesPrive = it }
-            if (r.codeVerrou.isNotEmpty()) LigneAction(Icons.Outlined.Lock, "Changer le code", null) { onCode() }
-
             TitreSection("Apparence et confort")
             LigneAction(Icons.Outlined.Palette, "Thème", when (r.theme) {
                 Theme.SOMBRE -> r.paletteSombre
@@ -129,6 +113,23 @@ fun EcranReglages(onRetour: () -> Unit, aller: (Ecran) -> Unit, onOuvrir: (Strin
                 }
             }
             LigneInterrupteur(Icons.Outlined.Restore, "Rouvrir les onglets au démarrage", "Les onglets privés ne sont jamais conservés", r.restaurerOnglets) { r.restaurerOnglets = it }
+
+
+            TitreSection("Protection")
+            LigneAction(Icons.Outlined.Shield, "Protection et vie privée", "Bloqueur, pisteurs, DNS chiffré, empreinte") { aller(Ecran.PROTECTION) }
+
+            TitreSection("Confidentialité")
+            LigneInterrupteur(Icons.Outlined.History, "Garder l'historique", null, r.garderHistorique) { r.garderHistorique = it }
+            LigneInterrupteur(Icons.Outlined.AutoDelete, "Tout effacer en quittant", "Historique, cookies et cache effacés à la fermeture d'Uranus", r.effacerALaSortie) { r.effacerALaSortie = it }
+            LigneAction(Icons.Outlined.DeleteSweep, "Effacer les données de navigation", null) { effacer = true }
+            LigneInterrupteur(Icons.Outlined.Lock, "Verrouiller Uranus", "Code ou empreinte à l'ouverture", r.verrouillage) {
+                if (it && r.codeVerrou.isEmpty()) onCode() else r.verrouillage = it
+            }
+            LigneInterrupteur(Icons.Outlined.VisibilityOff, "Verrouiller les onglets privés", "Code ou empreinte pour les afficher", r.verrouOngletsPrives) {
+                if (it && r.codeVerrou.isEmpty()) onCode() else r.verrouOngletsPrives = it
+            }
+            LigneInterrupteur(Icons.Outlined.PrivacyTip, "Bloquer les captures d'écran en privé", "Les onglets privés n'apparaissent pas non plus dans les applications récentes", r.bloquerCapturesPrive) { r.bloquerCapturesPrive = it }
+            if (r.codeVerrou.isNotEmpty()) LigneAction(Icons.Outlined.Lock, "Changer le code", null) { onCode() }
 
             TitreSection("Avancé")
             LigneInterrupteur(Icons.Outlined.Code, "JavaScript", "Le désactiver casse la plupart des sites", r.javascript) { r.javascript = it; appliquer() }

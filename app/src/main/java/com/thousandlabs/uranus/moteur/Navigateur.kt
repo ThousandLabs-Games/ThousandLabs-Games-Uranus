@@ -80,6 +80,9 @@ object Navigateur {
     var demandeAndroid by mutableStateOf<Pair<Array<String>, GeckoSession.PermissionDelegate.Callback>?>(null)
     var recherchePage by mutableStateOf(false)
     var annonce by mutableStateOf<String?>(null)
+
+    /** Augmente quand une autre application ouvre une page : l'interface revient alors sur le navigateur. */
+    var demandeAffichage by mutableIntStateOf(0)
     /** Onglets privés à déverrouiller de nouveau après un passage en arrière-plan. */
     var privesVerrouilles by mutableStateOf(false)
     /** La liste des onglets privés est affichée (captures d'écran bloquées). */

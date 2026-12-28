@@ -150,6 +150,9 @@ class MainActivity : FragmentActivity() {
             ACTION_ONGLET_PRIVE -> Navigateur.nouvelOnglet(null, prive = true)
             ACTION_NOUVEL_ONGLET -> Navigateur.nouvelOnglet(null, prive = false)
         }
+        if (intent.action in listOf(Intent.ACTION_VIEW, Intent.ACTION_SEND, Intent.ACTION_WEB_SEARCH, Intent.ACTION_SEARCH, ACTION_ONGLET_PRIVE, ACTION_NOUVEL_ONGLET)) {
+            Navigateur.demandeAffichage += 1
+        }
         intent.action = null
     }
 

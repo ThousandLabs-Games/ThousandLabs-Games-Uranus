@@ -24,7 +24,8 @@ toucher_defiler() {
   for i in 1 2 3 4 5; do
     timeout 25 adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
     if adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -qE "(text|content-desc)=\"$1\""; then toucher "$1"; return 0; fi
-    adb shell input swipe 540 1900 540 900 500; sleep 2
+    adb shell input swipe 540 1500 540 800 600; sleep 2
+    echo "Défilement $i : $(adb shell dumpsys window | grep -m1 mCurrentFocus | tr -s ' ')"
   done
   echo "Introuvable après défilement : $1"
 }
