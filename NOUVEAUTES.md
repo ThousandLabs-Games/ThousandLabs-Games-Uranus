@@ -1,3 +1,9 @@
+## Uranus 1.0.1
+
+**Version PC**
+- Uranus porte enfin son propre nom et ses propres icônes : titre des fenêtres, barre des tâches, gestionnaire des tâches, fenêtre « À propos ».
+- Pour mettre à jour, installez simplement cette version par-dessus l'ancienne : favoris, historique, connexions et extensions sont conservés.
+
 ## Uranus 1.0.0
 
 Première version d'Uranus, le navigateur principal de Thousand Labs Games, sur Android et sur PC.

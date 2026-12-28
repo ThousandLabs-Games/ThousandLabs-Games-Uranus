@@ -84,7 +84,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Outils
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq nsis p7zip-full xz-utils > /dev/null
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq nsis p7zip-full xz-utils librsvg2-bin imagemagick wine64 > /dev/null
 
       - name: Vérification de la configuration
         run: python3 -m json.tool desktop/commun/policies.json > /dev/null && echo "Politiques valides"
@@ -102,6 +102,15 @@ jobs:
           cp desktop/commun/autoconfig.js "$C/defaults/pref/autoconfig.js"
           cp desktop/commun/uranus.cfg "$C/uranus.cfg"
           cp desktop/windows/uranus.ico desktop/windows/uranus.nsi desktop/commun/userChrome.css desktop/commun/userContent.css .
+          python3 desktop/commun/marque.py "$C" desktop/commun/uranus.svg
+          # Icône et nom du programme (barre des tâches, gestionnaire des tâches).
+          curl -sSL -o rcedit.exe https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe
+          WINE=$(command -v wine64 || command -v wine || ls /usr/lib/wine/wine64 2>/dev/null || true)
+          if [ -n "$WINE" ] && WINEDEBUG=-all timeout 300 "$WINE" rcedit.exe "$C/firefox.exe" --set-icon uranus.ico --set-version-string FileDescription Uranus --set-version-string ProductName Uranus > /dev/null 2>&1; then
+            echo "Icône du programme : Uranus"
+          else
+            echo "::warning::Icône du programme inchangée"
+          fi
           makensis -V2 -DVERSION="$VERSION" -DSOURCE="$C" uranus.nsi
           ls -la Uranus-Setup-*.exe
 
@@ -118,6 +127,7 @@ jobs:
           cp desktop/commun/policies.json "$F/distribution/policies.json"
           cp desktop/commun/autoconfig.js "$F/defaults/pref/autoconfig.js"
           cp desktop/commun/uranus.cfg "$F/uranus.cfg"
+          python3 desktop/commun/marque.py "$F" desktop/commun/uranus.svg
           cp desktop/linux/uranus desktop/linux/installer.sh desktop/commun/uranus.svg desktop/commun/userChrome.css desktop/commun/userContent.css "$F/"
           mv "$F" esr-linux-x/Uranus
           tar -C esr-linux-x -cJf "Uranus-$VERSION-linux-x86_64.tar.xz" Uranus
