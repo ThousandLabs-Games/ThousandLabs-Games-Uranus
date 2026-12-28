@@ -30,6 +30,9 @@ Function LancerUranus
 FunctionEnd
 
 Section "Uranus"
+  ; Cache de démarrage de l'ancienne version (sinon l'ancien nom peut rester affiché).
+  RMDir /r "$APPDATA\Uranus\Profil\startupCache"
+  RMDir /r "$LOCALAPPDATA\Uranus\Profil\startupCache"
   SetOutPath "$INSTDIR"
   File /r "${SOURCE}\*.*"
   File "uranus.ico"

@@ -2,6 +2,10 @@
 # Uranus pour Linux : lance le moteur avec le profil Uranus.
 ICI="$(dirname "$(readlink -f "$0")")"
 PROFIL="${XDG_DATA_HOME:-$HOME/.local/share}/uranus/profil"
+# Après une nouvelle version, le cache de démarrage de l'ancienne est effacé.
+if [ -f "$ICI/application.ini" ] && ! cmp -s "$ICI/application.ini" "$PROFIL/.version-uranus" 2>/dev/null; then
+  rm -rf "$PROFIL/startupCache"; mkdir -p "$PROFIL"; cp "$ICI/application.ini" "$PROFIL/.version-uranus"
+fi
 mkdir -p "$PROFIL/chrome"
 # Couleurs d'Uranus (copiées à chaque lancement pour suivre les mises à jour)
 cp -f "$ICI/userChrome.css" "$ICI/userContent.css" "$PROFIL/chrome/" 2>/dev/null

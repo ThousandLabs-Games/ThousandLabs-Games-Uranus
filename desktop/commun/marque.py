@@ -5,7 +5,6 @@ Usage : marque.py DOSSIER_FIREFOX ICONE.svg
 Agit sur les archives internes (omni.ja) : fichiers de marque (brand.ftl, brand.properties),
 logos et icônes du dossier « branding » ; puis sur les icônes de fenêtre posées sur le disque.
 """
-import io
 import os
 import re
 import struct
@@ -89,25 +88,31 @@ def traiter(nom, donnees):
 
 
 def refaire_archive(chemin):
-    ancienne = zipfile.ZipFile(chemin)
-    tampon = io.BytesIO()
-    nouvelle = zipfile.ZipFile(tampon, "w", zipfile.ZIP_DEFLATED, compresslevel=9)
-    changes = []
-    for info in ancienne.infolist():
-        donnees = ancienne.read(info.filename)
-        neuf = traiter(info.filename, donnees)
-        if neuf is not None and neuf != donnees:
-            changes.append(info.filename)
-            donnees = neuf
-        z = zipfile.ZipInfo(info.filename, date_time=info.date_time)
-        z.external_attr = info.external_attr
-        z.compress_type = zipfile.ZIP_STORED if info.filename.endswith((".png", ".jpg", ".ico")) else zipfile.ZIP_DEFLATED
-        nouvelle.writestr(z, donnees)
-    nouvelle.close()
-    ancienne.close()
-    if changes:
-        open(chemin, "wb").write(tampon.getvalue())
-    return changes
+    """Les omni.ja de Mozilla ont un format zip « optimisé » que Python ne lit pas : unzip les accepte."""
+    with tempfile.TemporaryDirectory() as tmp:
+        r = subprocess.run(["unzip", "-qq", "-o", chemin, "-d", tmp], capture_output=True)
+        if r.returncode not in (0, 1, 2):
+            sys.exit(f"Archive illisible : {chemin} ({r.stderr.decode(errors='ignore')[:200]})")
+        changes = []
+        fichiers = []
+        for racine, _, noms in os.walk(tmp):
+            for n in noms:
+                complet = os.path.join(racine, n)
+                relatif = os.path.relpath(complet, tmp).replace(os.sep, "/")
+                donnees = open(complet, "rb").read()
+                neuf = traiter(relatif, donnees)
+                if neuf is not None and neuf != donnees:
+                    changes.append(relatif)
+                    donnees = neuf
+                fichiers.append((relatif, donnees))
+        if not changes:
+            return []
+        with zipfile.ZipFile(chemin + ".neuf", "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+            for relatif, donnees in sorted(fichiers):
+                mode = zipfile.ZIP_STORED if relatif.endswith((".png", ".jpg", ".ico", ".webp")) else zipfile.ZIP_DEFLATED
+                z.writestr(zipfile.ZipInfo(relatif, date_time=(2020, 1, 1, 0, 0, 0)), donnees, compress_type=mode)
+        os.replace(chemin + ".neuf", chemin)
+        return changes
 
 
 total = []
