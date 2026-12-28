@@ -19,6 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.apk.outputs.version }}
+      signe: ${{ steps.apk.outputs.signe }}
     steps:
       - name: Récupération du code
         uses: actions/checkout@v4
@@ -132,7 +133,8 @@ jobs:
 
   publication:
     name: Publication
-    if: github.ref == 'refs/heads/main'
+    # Publiée uniquement avec un APK signé par la clé Thousand Labs (sinon impossible à installer et à mettre à jour).
+    if: github.ref == 'refs/heads/main' && needs.android.outputs.signe == 'oui'
     needs: [android, pc]
     runs-on: ubuntu-latest
     steps:
