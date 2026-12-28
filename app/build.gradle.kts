@@ -12,8 +12,9 @@ val versionGecko = "162.+"
 
 android {
     namespace = "com.thousandlabs.uranus"
+    // GeckoView exige Android 37.2 pour la compilation (aucun effet sur les téléphones compatibles).
     compileSdk {
-        version = release(37)
+        version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {

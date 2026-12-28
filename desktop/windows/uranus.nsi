@@ -13,8 +13,8 @@ BrandingText "Thousand Labs Games"
 
 !define MUI_ICON "uranus.ico"
 !define MUI_UNICON "uranus.ico"
-!define MUI_FINISHPAGE_RUN "$INSTDIR\firefox.exe"
-!define MUI_FINISHPAGE_RUN_PARAMETERS '--profile "$APPDATA\Uranus\Profil"'
+!define MUI_FINISHPAGE_RUN
+!define MUI_FINISHPAGE_RUN_FUNCTION LancerUranus
 !define MUI_FINISHPAGE_RUN_TEXT "Lancer Uranus"
 
 !insertmacro MUI_PAGE_WELCOME
@@ -24,6 +24,10 @@ BrandingText "Thousand Labs Games"
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "French"
+
+Function LancerUranus
+  Exec `"$INSTDIR\firefox.exe" --profile "$APPDATA\Uranus\Profil"`
+FunctionEnd
 
 Section "Uranus"
   SetOutPath "$INSTDIR"

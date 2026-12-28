@@ -26,7 +26,7 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.InsertDriveFile
+import androidx.compose.material.icons.automirrored.outlined.InsertDriveFile
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
@@ -222,7 +222,7 @@ fun EcranTelechargements(onRetour: () -> Unit) {
             LazyColumn(Modifier.padding(marges).fillMaxSize()) {
                 items(Telechargements.liste, key = { it.id }) { t ->
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
-                        Icon(Icons.Outlined.InsertDriveFile, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(32.dp))
+                        Icon(Icons.AutoMirrored.Outlined.InsertDriveFile, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(32.dp))
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text(t.nom, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -249,7 +249,7 @@ fun EcranTelechargements(onRetour: () -> Unit) {
                                                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
                                         }.onFailure { Navigateur.annonce = "Aucune application ne peut ouvrir ce fichier." }
                                     }
-                                }) { Icon(Icons.Outlined.InsertDriveFile, "Ouvrir") }
+                                }) { Icon(Icons.AutoMirrored.Outlined.InsertDriveFile, "Ouvrir") }
                                 IconButton(onClick = {
                                     t.uri?.let { u ->
                                         context.startActivity(Intent.createChooser(
