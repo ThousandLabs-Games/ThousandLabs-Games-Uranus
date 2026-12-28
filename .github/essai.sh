@@ -16,11 +16,12 @@ toucher() {
 journal_image() {
   local f="essai/$1.png" o="essai/$1.jpg"
   if command -v convert > /dev/null; then convert "$f" -resize 540x -quality 70 "$o"; elif command -v ffmpeg > /dev/null; then ffmpeg -loglevel error -y -i "$f" -vf scale=540:-1 -q:v 5 "$o"; else o="$f"; fi
-  echo "IMAGE-DEBUT $1"; base64 -w 0 "$o"; echo; echo "IMAGE-FIN $1"
+  echo "IMAGE-DEBUT $1"; base64 -w 6000 "$o"; echo "IMAGE-FIN $1"
 }
 vue() { capture "$1"; journal_image "$1"; }
 vivant() { if adb shell pidof $PKG > /dev/null; then echo "Uranus fonctionne"; else echo "PLANTAGE : Uranus ne fonctionne plus ($1)"; ECHEC=1; fi; }
 ECHEC=0
+adb shell wm size 1080x2400; adb shell wm density 440
 adb install -r -g "$APK" || exit 1
 adb logcat -c
 adb shell am start -n $PKG/.MainActivity
@@ -37,7 +38,7 @@ journal_image 2-recherche
 toucher "Protection"; vue 7-bouclier; adb shell input keyevent 4; sleep 3
 toucher "[0-9]+"; vue 8-onglets; adb shell input keyevent 4; sleep 3
 toucher "Menu"; toucher "Réglages"; vue 9-reglages
-adb shell input swipe 540 1800 540 600 400; sleep 2; vue 10-reglages-suite
+adb shell input swipe 540 1900 540 700 400; sleep 2; vue 10-reglages-suite
 toucher "Icône de l.application"; vue 11-icones
 adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 3
 vivant recherche
