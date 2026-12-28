@@ -47,4 +47,4 @@ Navigateur principal. Android : GeckoView (moteur Firefox) + Jetpack Compose. PC
 
 - Branche `test/...` : compile Android et PC sans publier.
 - Branche `main` : compile puis publie une version GitHub (APK, installateur Windows, archive Linux) si `versionNom` a changé.
-- Signature Android : secrets d'organisation `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
+- Signature Android : clé propre à Uranus (PKCS12, alias `uranus`) dans les secrets du dépôt `URANUS_KEYSTORE` (fichier en base64) et `URANUS_CLE` (mot de passe). Ne jamais changer cette clé : les mises à jour seraient refusées par les téléphones.

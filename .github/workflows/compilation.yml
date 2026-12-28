@@ -37,21 +37,21 @@ jobs:
 
       - name: Restauration de la clé de signature
         env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          URANUS_KEYSTORE: ${{ secrets.URANUS_KEYSTORE }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d --ignore-garbage > "$RUNNER_TEMP/uranus.jks"
-            echo "Clé de signature Thousand Labs : présente"
+          if [ -n "$URANUS_KEYSTORE" ]; then
+            echo "$URANUS_KEYSTORE" | base64 -d --ignore-garbage > "$RUNNER_TEMP/uranus.jks"
+            echo "Clé de signature Uranus : présente"
           else
-            echo "Clé de signature Thousand Labs : absente (APK non signé)"
+            echo "Clé de signature Uranus : absente (APK non signé)"
           fi
 
       - name: Compilation de l'APK
         env:
           KEYSTORE_FILE: ${{ runner.temp }}/uranus.jks
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_PASSWORD: ${{ secrets.URANUS_CLE }}
+          KEY_ALIAS: uranus
+          KEY_PASSWORD: ${{ secrets.URANUS_CLE }}
         run: gradle :app:assembleRelease --no-daemon --stacktrace
 
       - name: Nommage de l'APK
