@@ -83,7 +83,9 @@ def traiter(nom, donnees):
             t = taille_png(donnees)
             return png(*t) if t else None
         if base.endswith(".svg"):
-            return (MOT if "wordmark" in base else SVG_TEXTE).encode("utf-8")
+            if "wordmark" in base:
+                return MOT.encode("utf-8")
+            return SVG_TEXTE.encode("utf-8") if "logo" in base else None
     return None
 
 
